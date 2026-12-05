@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>多版本本地链接样例</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>多版本本地链接样例</h1>
+    <p class="sub">每个链接都在本地打开搜索页；旧版参数迁移、损坏参数隔离与规范化结果可直接对比。</p>
+    <nav><a href="index.html">← 返回搜索页</a></nav>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>旧版 v1 链接（无 v 参数，使用 q/fq/rows/p/anchor）</h2>
+      <ul class="link-list">
+        <li><a href="index.html?q=shoes&fq=color:red,brand:acme&rows=50&p=2&anchor=item-7">
+          index.html?q=shoes&amp;fq=color:red,brand:acme&amp;rows=50&amp;p=2&amp;anchor=item-7</a>
+          <p class="sub">完整旧版状态：关键词、两个分面、页大小 50、第 2 页、滚动锚点 item-7。</p>
+        </li>
+        <li><a href="index.html?q=lamp&fq=brand:globex&rows=10">
+          index.html?q=lamp&amp;fq=brand:globex&amp;rows=10</a>
+          <p class="sub">最小旧版链接，省略分页与锚点时使用默认值。</p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>当前 v2 链接（v=2，使用 q/f/size/page/scroll）</h2>
+      <ul class="link-list">
+        <li><a href="index.html?v=2&q=phone&f=color:blue&size=20&page=3&scroll=item-41">
+          index.html?v=2&amp;q=phone&amp;f=color:blue&amp;size=20&amp;page=3&amp;scroll=item-41</a>
+          <p class="sub">规范化链接；复制后再次打开得到完全相同的状态。</p>
+        </li>
+        <li><a href="index.html?v=2&size=10">
+          index.html?v=2&amp;size=10</a>
+          <p class="sub">无关键词的浏览态链接。</p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>损坏参数样例（只丢弃无效部分）</h2>
+      <ul class="link-list">
+        <li><a href="index.html?v=2&q=phone&f=badfacet,color:blue&size=99&page=-2&scroll=BAD%20ANCHOR">
+          index.html?v=2&amp;q=phone&amp;f=badfacet,color:blue&amp;size=99&amp;page=-2&amp;scroll=BAD%20ANCHOR</a>
+          <p class="sub">关键词 phone 与分面 color:blue 保留；坏分面、页大小、页码、锚点各自单独提示。</p>
+        </li>
+        <li><a href="index.html?q=watch&fq=BAD!!&rows=7&p=abc&anchor=ok-anchor">
+          index.html?q=watch&amp;fq=BAD!!&amp;rows=7&amp;p=abc&amp;anchor=ok-anchor</a>
+          <p class="sub">旧版链接里的多个坏参数；watch 与合法锚点不受影响。</p>
+        </li>
+        <li><a href="index.html?v=99&q=mixed&f=brand:acme&size=20&utm_source=newsletter">
+          index.html?v=99&amp;q=mixed&amp;f=brand:acme&amp;size=20&amp;utm_source=newsletter</a>
+          <p class="sub">未知版本号按 v2 解析并提示；utm_source 作为未知参数原样透传。</p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>边界与历史行为</h2>
+      <ul class="link-list">
+        <li><a href="index.html?v=2&q=race&f=color:red&size=50">
+          index.html?v=2&amp;q=race&amp;f=color:red&amp;size=50</a>
+          <p class="sub">打开后切换到 late_result 场景并快速改关键词，可观察迟到结果被丢弃的依赖边界。</p>
+        </li>
+        <li><a href="index.html?v=2&q=history&size=20&page=2">
+          index.html?v=2&amp;q=history&amp;size=20&amp;page=2</a>
+          <p class="sub">初始化迁移用 replaceState，浏览器后退不会重复追加历史条目。</p>
+        </li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

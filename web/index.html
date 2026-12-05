@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>路由级搜索状态迁移</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>路由级搜索状态迁移器</h1>
+    <p class="sub">旧版参数自动迁移；损坏参数单独丢弃并提示，不清空关键词、分面、页大小与滚动锚点。</p>
+    <nav><a href="links.html">查看多版本本地链接样例 →</a></nav>
+  </header>
+
+  <main>
+    <section class="card">
+      <form id="search-form">
+        <input id="keyword" type="search" placeholder="输入关键词，例如 shoes" aria-label="搜索关键词">
+        <button type="submit">搜索</button>
+      </form>
+
+      <div id="facet-options" class="facets" aria-label="分面筛选"></div>
+
+      <div class="row">
+        <label>每页
+          <select id="size-select" aria-label="页大小">
+            <option value="10">10</option>
+            <option value="20">20</option>
+            <option value="50">50</option>
+          </select>
+          条
+        </label>
+        <button id="prev-page">上一页</button>
+        <span id="page-label">第 1 页</span>
+        <button id="next-page">下一页</button>
+      </div>
+
+      <div class="row">
+        <label>数据源
+          <select id="mode-select" aria-label="数据源">
+            <option value="local">本地模拟</option>
+            <option value="stub">Go 接口桩</option>
+          </select>
+        </label>
+        <label>场景
+          <select id="scenario-select" aria-label="失败场景">
+            <option value="ok">ok 成功</option>
+            <option value="timeout">timeout 超时</option>
+            <option value="upstream_502">upstream_502 网关错误</option>
+            <option value="rate_limited">rate_limited 限流</option>
+            <option value="malformed_json">malformed_json 响应损坏</option>
+            <option value="empty_result">empty_result 空结果</option>
+            <option value="late_result">late_result 迟到结果</option>
+            <option value="background_mutation">background_mutation 后台变化</option>
+          </select>
+        </label>
+        <button id="bg-btn" type="button">注入后台变化</button>
+      </div>
+      <p id="scenario-note" class="sub">当前场景：ok</p>
+    </section>
+
+    <section class="card">
+      <div class="row">
+        <strong id="status">准备中…</strong>
+        <button id="retry-btn" type="button">重试当前路由</button>
+        <button id="copy-link" type="button">复制可复现链接</button>
+      </div>
+      <p class="sub">规范化链接：<code id="canonical-link"></code></p>
+
+      <ul id="warnings" class="warnings" aria-label="参数警告"></ul>
+
+      <div id="error-box" class="error" hidden>
+        <p id="error-text"></p>
+        <p>失败分支候选：</p>
+        <ul id="candidates"></ul>
+      </div>
+
+      <ul id="results" class="results"></ul>
+    </section>
+
+    <section class="card">
+      <h2>取消轨迹与跳过原因</h2>
+      <p id="summary" class="sub"></p>
+      <ul id="trace" class="trace"></ul>
+    </section>
+  </main>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

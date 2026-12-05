@@ -1,0 +1,10 @@
+{
+  "name": "search-route-migration",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test web/js/*.test.js",
+    "start": "go run ./cmd/server -addr :8080"
+  }
+}

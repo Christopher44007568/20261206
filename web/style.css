@@ -1,0 +1,96 @@
+:root {
+  color-scheme: light;
+  --border: #d7dce3;
+  --accent: #2563eb;
+  --warn-bg: #fff7ed;
+  --warn-border: #fdba74;
+  --error-bg: #fef2f2;
+  --error-border: #fca5a5;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: #f6f8fb;
+  color: #1f2937;
+  line-height: 1.5;
+}
+
+header, main { max-width: 920px; margin: 0 auto; padding: 16px 20px; }
+
+h1 { margin-bottom: 4px; }
+h2 { font-size: 1.05rem; margin-top: 0; }
+
+.sub { color: #6b7280; font-size: 0.875rem; }
+
+nav a { color: var(--accent); text-decoration: none; font-weight: 600; }
+
+.card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 10px 0; }
+
+input[type="search"], select {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+}
+
+input[type="search"] { min-width: 260px; }
+
+button {
+  padding: 8px 14px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:hover { filter: brightness(1.08); }
+
+.facets { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+.facets label { background: #f1f5f9; border-radius: 999px; padding: 4px 12px; }
+
+.warnings { list-style: none; padding: 0; margin: 8px 0; }
+.warnings li {
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin-bottom: 6px;
+  font-size: 0.875rem;
+}
+
+.error {
+  background: var(--error-bg);
+  border: 1px solid var(--error-border);
+  border-radius: 8px;
+  padding: 10px 14px;
+}
+
+.results { padding-left: 18px; }
+.results li { padding: 6px 0; border-bottom: 1px solid #eef1f5; }
+
+.trace { list-style: none; padding: 0; margin: 0; font-family: ui-monospace, monospace; font-size: 0.8rem; }
+.trace li { padding: 3px 0; border-bottom: 1px solid #f1f5f9; }
+
+.link-list { padding-left: 18px; }
+.link-list li { margin-bottom: 10px; }
+.link-list a { word-break: break-all; color: var(--accent); }
+
+code {
+  background: #f1f5f9;
+  padding: 2px 6px;
+  border-radius: 6px;
+  word-break: break-all;
+}
