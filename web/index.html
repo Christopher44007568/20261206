@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>乐观更新状态机演示</title>
+    <link rel="stylesheet" href="./css/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <h1>乐观更新状态机</h1>
+      <p class="subtitle">每个业务操作独立事务 · 失败只撤回对应更改 · 刷新后重新核对</p>
+    </header>
+
+    <main>
+      <section class="panel">
+        <h2>故障注入（Go 数据服务）</h2>
+        <div class="fault-controls" id="fault-controls">
+          <button data-mode="none" class="active">全部成功</button>
+          <button data-mode="timeout">超时重放</button>
+          <button data-mode="fail">确定性失败</button>
+          <button data-mode="conflict">版本冲突</button>
+        </div>
+        <p class="hint">
+          超时模式下服务端会以原请求身份重放一次；冲突模式下操作会停在“冲突”态等待人工选择。
+        </p>
+        <div class="meta-row">
+          <span>事件总线通道：<b id="channel-count">0</b></span>
+          <span>活跃监听器：<b id="listener-count">0</b></span>
+          <button id="reload-btn" class="ghost">模拟刷新页面</button>
+          <button id="clear-btn" class="ghost">清空本地记录</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>业务数据</h2>
+        <div id="items" class="items-grid"></div>
+      </section>
+
+      <section class="panel">
+        <h2>操作事务（独立状态机）</h2>
+        <div id="operations" class="op-list"></div>
+        <p class="hint" id="empty-hint">暂无操作。点击上方业务按钮快速叠加多个操作试试。</p>
+      </section>
+
+      <section class="panel legend">
+        <h2>状态图例</h2>
+        <ul>
+          <li><span class="badge PENDING">待确认</span> 本地已生效，等待服务器确认，可撤销</li>
+          <li><span class="badge CONFIRMED">已成功</span> 服务器确认落库（终态，监听器已回收）</li>
+          <li><span class="badge ROLLING_BACK">回滚中</span> 正在与服务器核对，刷新后也不会直接显示成功</li>
+          <li><span class="badge CONFLICT">冲突</span> 版本冲突，必须人工选择重试或放弃</li>
+          <li><span class="badge ROLLED_BACK">已撤销</span> 仅撤回本事务的本地更改（终态）</li>
+        </ul>
+      </section>
+    </main>
+
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>

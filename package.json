@@ -1,0 +1,10 @@
+{
+  "name": "optimistic-update-state-machine",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/web.test.mjs test/store.test.mjs",
+    "e2e": "node test/e2e.mjs"
+  }
+}
