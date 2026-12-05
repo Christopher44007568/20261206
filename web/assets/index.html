@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>多版本草稿对比</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>多版本草稿对比</h1>
+    <div class="topbar-meta">
+      <label>模拟延迟
+        <input id="delay-ms" type="number" min="0" max="30000" step="50" value="0" />
+        <span>ms</span>
+      </label>
+      <button id="reset-session" type="button" class="ghost">重置会话（刷新页面）</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel" id="draft-panel">
+      <div class="panel-head">
+        <h2>草稿版本</h2>
+        <span id="current-draft-id" class="badge"></span>
+      </div>
+      <div class="draft-grid">
+        <div>
+          <h3>当前草稿字段</h3>
+          <table class="data-table" id="current-table">
+            <thead><tr><th>字段</th><th>值</th><th>状态</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <p class="hint">直接编辑字段会把该字段标记为“本会话已更新”，之后任何草稿复制都不能覆盖它。</p>
+        </div>
+        <div>
+          <h3>选择对比版本</h3>
+          <div id="draft-list" class="draft-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="compare-panel" hidden>
+      <div class="panel-head">
+        <h2>字段级对比 <span id="compare-subtitle" class="muted"></span></h2>
+        <div class="panel-actions">
+          <label class="inline-check">
+            <input type="checkbox" id="hide-unchanged" />
+            隐藏未变化
+          </label>
+          <button id="close-compare" type="button" class="ghost">关闭对比</button>
+        </div>
+      </div>
+      <table class="data-table" id="compare-table">
+        <thead>
+          <tr>
+            <th>字段（稳定身份）</th>
+            <th>当前草稿</th>
+            <th>对比草稿</th>
+            <th>分类</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <p class="hint">
+        “缺失”表示当前草稿从未有过该字段；“已清空”表示字段身份保留但被显式置空；
+        “已删除”是墓碑字段，不能通过复制自动重建。
+      </p>
+    </section>
+
+    <section class="panel" id="stage-panel">
+      <div class="panel-head">
+        <h2>多版本环节 · 批量记录</h2>
+        <div class="panel-actions">
+          <label>筛选分类
+            <select id="category-filter">
+              <option value="">全部</option>
+              <option value="onboarding">onboarding</option>
+              <option value="migration">migration</option>
+            </select>
+          </label>
+          <button id="save-checkpoint" type="button">保存检查点</button>
+        </div>
+      </div>
+      <table class="data-table" id="stage-table">
+        <thead>
+          <tr><th>选择</th><th>ID</th><th>分类</th><th>数据</th><th>状态</th><th>回执</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <div class="button-row">
+        <button id="submit-batch" type="button">提交所选（等待回执前保持未确认）</button>
+        <button id="receive-receipts" type="button" class="secondary">模拟所选回执到达</button>
+        <button id="restore-checkpoint" type="button" class="ghost">恢复最后检查点</button>
+      </div>
+      <p id="checkpoint-info" class="hint"></p>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" hidden></div>
+  <script type="module" src="/main.js"></script>
+</body>
+</html>
