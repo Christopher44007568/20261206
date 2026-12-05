@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>事件传播可视化器</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>事件传播可视化器</h1>
+  <div id="api-status" class="api-status">数据服务：检测中…</div>
+</header>
+
+<main>
+  <section class="panel sandbox-panel">
+    <h2>演示沙盒（嵌套组件 + Shadow DOM）</h2>
+    <div id="sandbox">
+      <div class="layer" data-name="外层 section" id="layer-outer">
+        <span class="tag">外层 section</span>
+        <div class="layer" data-name="中层 article" id="layer-mid">
+          <span class="tag">中层 article</span>
+          <div class="layer" data-name="内层 div" id="layer-inner">
+            <span class="tag">内层 div</span>
+            <shadow-host id="host"></shadow-host>
+          </div>
+        </div>
+      </div>
+    </div>
+    <form id="demo-form" action="/should-never-submit" method="post">
+      <label>焦点演示输入框
+        <input id="focus-a" type="text" placeholder="输入框 A（可聚焦）">
+      </label>
+      <label>
+        <input id="focus-b" type="text" placeholder="输入框 B（可聚焦）">
+      </label>
+      <button type="submit" id="submit-btn">提交（重放不会真实提交）</button>
+    </form>
+    <div class="controls">
+      <button id="btn-replay">重放点击（目标：Shadow 内按钮）</button>
+      <button id="btn-focus">重放焦点切换 A → B</button>
+      <button id="btn-toggle-shadow">修改 Shadow DOM 结构</button>
+      <button id="btn-save-a">存为运行 A</button>
+      <button id="btn-save-b">存为运行 B</button>
+    </div>
+  </section>
+
+  <section class="panel listeners-panel">
+    <h2>监听器配置（选中节点后调整顺序）</h2>
+    <div id="listener-editor"><p class="hint">在下方任一视图中点击节点以编辑其监听器。</p></div>
+  </section>
+
+  <section class="views">
+    <div class="panel view" id="view-a">
+      <h2>视图一：节点树</h2>
+      <div id="tree-view" class="tree"></div>
+    </div>
+    <div class="panel view" id="view-b">
+      <h2>视图二：传播路径</h2>
+      <div id="path-view" class="path"></div>
+    </div>
+  </section>
+
+  <section class="panel compare-panel">
+    <h2>运行对比</h2>
+    <div id="compare" class="compare">
+      <div><h3>运行 A</h3><ol id="run-a"></ol></div>
+      <div><h3>运行 B</h3><ol id="run-b"></ol></div>
+    </div>
+    <p id="stale-warning" class="stale" hidden>⚠ Shadow DOM 结构已变化，已保存的路径失效，请重新运行。</p>
+  </section>
+
+  <section class="panel log-panel">
+    <h2>事件日志（真实监听：focusin/focusout/focus/blur）</h2>
+    <ul id="event-log"></ul>
+  </section>
+
+  <section class="panel records-panel">
+    <h2>数据服务记录</h2>
+    <div id="records"></div>
+    <button id="btn-refresh-records">刷新记录</button>
+    <button id="btn-clear-records">清空记录</button>
+  </section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
