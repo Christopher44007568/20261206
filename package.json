@@ -1,0 +1,18 @@
+{
+  "name": "form-reset-undo-protection",
+  "version": "1.0.0",
+  "private": true,
+  "description": "表单重置保护、可撤销快照、Go 并发实例核对与表单重环节检查点协作演示",
+  "type": "commonjs",
+  "scripts": {
+    "start": "go run .",
+    "test": "go test ./...",
+    "test:race": "go test -race ./...",
+    "lint:go": "go vet ./...",
+    "check:js": "for f in web/*.js scripts/*.mjs; do node --check \"$f\" || exit 1; done",
+    "smoke:browser": "node scripts/browser-smoke.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

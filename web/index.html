@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <title>表单重置撤销保护 · Go 接口模拟器</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>表单重置撤销保护</h1>
+      <p class="subtitle">条件字段 · 重复分组 · 附件引用 · 隐藏字段同快照恢复 · Go 并发实例核对</p>
+    </div>
+    <div class="topbar-actions">
+      <span id="health-status" class="pill pill-muted">连接 Go API…</span>
+      <button id="btn-reload" class="btn btn-ghost" type="button">重新载入服务状态</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="card form-card" aria-labelledby="form-title">
+      <div class="card-head">
+        <div>
+          <h2 id="form-title">费用申报表单</h2>
+          <p id="form-meta" class="muted"></p>
+        </div>
+        <div class="button-row">
+          <label class="check-line"><input id="live-fault" type="checkbox" /> 下次重置注入失败</label>
+          <button id="btn-validate" class="btn btn-secondary" type="button">校验当前表单</button>
+          <button id="btn-reset-open" class="btn btn-danger" type="button">重置表单并预览</button>
+        </div>
+      </div>
+      <div id="validation-summary" class="validation-summary" hidden></div>
+      <form id="dynamic-form" novalidate>
+        <div id="form-fields" class="field-grid"></div>
+        <div id="repeat-groups" class="repeat-stack"></div>
+        <details class="ledger" open>
+          <summary>隐藏字段与条件隐藏值台账</summary>
+          <div id="hidden-ledger" class="hidden-ledger"></div>
+        </details>
+      </form>
+    </section>
+
+    <aside class="side-column">
+      <section class="card" aria-labelledby="snapshot-title">
+        <div class="card-head compact">
+          <h2 id="snapshot-title">可撤销快照历史</h2>
+          <button id="btn-snapshot-refresh" class="btn btn-ghost small" type="button">刷新</button>
+        </div>
+        <p class="hint">每次确认重置都追加新快照；旧快照不会被覆盖。</p>
+        <div id="snapshot-list" class="snapshot-list"></div>
+      </section>
+
+      <section class="card" aria-labelledby="sim-title">
+        <div class="card-head compact">
+          <h2 id="sim-title">Go 接口模拟器核对</h2>
+        </div>
+        <p class="hint">功能名：<code>表单重置撤销保护</code>。并发请求各自返回新实例。</p>
+        <div class="button-row">
+          <button id="btn-sim-once" class="btn btn-secondary small" type="button">获取 1 个实例</button>
+          <button id="btn-sim-concurrent" class="btn btn-primary small" type="button">并发 8 请求核对</button>
+        </div>
+        <div id="sim-summary" class="sim-summary"></div>
+        <div id="sim-result" class="sim-table-wrap"></div>
+      </section>
+    </aside>
+
+    <section class="card rework-card" aria-labelledby="rework-title">
+      <div class="card-head">
+        <div>
+          <h2 id="rework-title">表单重环节：历史检查点与双界面并发</h2>
+          <p class="muted">返回历史检查点时归档旧结果；已确认选择锁定；两处同时改动可取消并保留对象状态依据。</p>
+        </div>
+        <button id="btn-rework-refresh" class="btn btn-ghost" type="button">刷新重环节状态</button>
+      </div>
+      <div id="rework-basis" class="basis-bar"></div>
+      <div class="rework-grid">
+        <div>
+          <h3>历史检查点</h3>
+          <div id="checkpoint-list" class="checkpoint-list"></div>
+          <h3>旧结果归档</h3>
+          <div id="archive-list" class="archive-list"></div>
+        </div>
+        <div>
+          <h3>两处同时改动界面</h3>
+          <div class="surface-grid">
+            <article class="surface" id="surface-main-card">
+              <h4>改动处 A：主处置界面</h4>
+              <label for="main-value">disposition 值</label>
+              <input id="main-value" class="input" value="protect-reset-snapshot" />
+              <div class="surface-meta">基准版本：<span id="main-base">-</span></div>
+              <div class="button-row">
+                <button id="btn-main-submit" class="btn btn-primary small" type="button">提交 A（延迟 1.2s）</button>
+                <button id="btn-main-cancel" class="btn btn-ghost small" type="button">取消 A</button>
+              </div>
+              <div id="main-status" class="operation-status"></div>
+            </article>
+            <article class="surface" id="surface-note-card">
+              <h4>改动处 B：检查点附件依据</h4>
+              <label for="note-value">evidence 值</label>
+              <input id="note-value" class="input" value="group-refs-together" />
+              <div class="surface-meta">基准版本：<span id="note-base">-</span></div>
+              <div class="button-row">
+                <button id="btn-note-submit" class="btn btn-primary small" type="button">提交 B（延迟 1.2s）</button>
+                <button id="btn-note-cancel" class="btn btn-ghost small" type="button">取消 B</button>
+              </div>
+              <div id="note-status" class="operation-status"></div>
+            </article>
+          </div>
+          <div class="button-row race-row">
+            <button id="btn-race-start" class="btn btn-warning" type="button">同时发起 A+B</button>
+            <button id="btn-race-cancel" class="btn btn-danger" type="button">取消两处处理</button>
+            <span id="race-note" class="hint">建议发起后立即取消，核对版本哈希不变。</span>
+          </div>
+          <h3>选择与确认状态</h3>
+          <div id="selection-list" class="selection-list"></div>
+          <h3>审计轨迹</h3>
+          <div id="event-list" class="event-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="reset-modal" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title">
+      <div class="modal-head">
+        <h2 id="reset-modal-title">确认重置：以下内容将被清除</h2>
+        <button id="btn-modal-close" class="icon-btn" type="button" aria-label="关闭">×</button>
+      </div>
+      <div id="modal-error" class="modal-error" hidden></div>
+      <div id="inventory-summary" class="inventory-summary"></div>
+      <div class="inventory-columns">
+        <section><h3>可见字段</h3><div id="inventory-visible" class="inventory-list"></div></section>
+        <section><h3>隐藏 / 条件隐藏字段</h3><div id="inventory-hidden" class="inventory-list"></div></section>
+        <section><h3>重复组与行顺序</h3><div id="inventory-groups" class="inventory-list"></div></section>
+        <section><h3>附件引用</h3><div id="inventory-attachments" class="inventory-list"></div></section>
+      </div>
+      <label class="check-line confirm-check"><input id="confirm-inventory" type="checkbox" /> 我已核对四类清单，确认创建可撤销快照并执行重置</label>
+      <label class="check-line"><input id="inject-failure" type="checkbox" /> 模拟重置执行失败（验证原输入值自动回滚）</label>
+      <div class="modal-actions">
+        <button id="btn-modal-cancel" class="btn btn-ghost" type="button">取消，不创建快照</button>
+        <button id="btn-modal-confirm" class="btn btn-danger" type="button" disabled>确认创建快照并重置</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+  <script src="/api.js" defer></script>
+  <script src="/form-view.js" defer></script>
+  <script src="/panel-view.js" defer></script>
+  <script src="/app.js" defer></script>
+</body>
+</html>
