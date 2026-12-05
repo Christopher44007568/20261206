@@ -1,0 +1,275 @@
+{
+  "schemaVersion": "ime-payload/v1",
+  "payloadVersion": "2026.12.06.1",
+  "service": "ime-composition-proxy",
+  "scenes": [
+    {
+      "id": "cjk-candidates",
+      "title": "中文拼音：候选切换与标点转换",
+      "description": "依次下发开始组合、拼音更新、候选切换、切回首选、ASCII 标点转中文标点和最终确认。",
+      "fieldId": "note",
+      "initialText": "今天开会，",
+      "baseSelection": { "start": 5, "end": 5 },
+      "punctuationEnabled": true,
+      "source": "go-ime-proxy",
+      "frames": [
+        {
+          "id": "start",
+          "action": "composition-start",
+          "compositionId": "cmp-cjk-001",
+          "mode": "mock",
+          "draft": "ni",
+          "displayText": "ni",
+          "caret": 2,
+          "segments": [{ "text": "ni", "reading": "ní", "kind": "raw" }],
+          "candidates": [],
+          "candidateIndex": -1
+        },
+        {
+          "id": "update-pinyin",
+          "action": "composition-update",
+          "compositionId": "cmp-cjk-001",
+          "draft": "nihao",
+          "displayText": "nihao",
+          "caret": 5,
+          "segments": [
+            { "text": "ni", "reading": "nǐ", "kind": "pinyin" },
+            { "text": "hao", "reading": "hǎo", "kind": "pinyin" }
+          ],
+          "candidates": [
+            { "id": "c-nihao", "text": "你好", "reading": "nǐ hǎo", "index": 0 },
+            { "id": "c-ni-hao", "text": "你号", "reading": "nǐ hào", "index": 1 },
+            { "id": "c-nihao-mud", "text": "泥好", "reading": "ní hǎo", "index": 2 }
+          ],
+          "candidateIndex": 0
+        },
+        {
+          "id": "switch-second",
+          "action": "candidate-switch",
+          "compositionId": "cmp-cjk-001",
+          "candidateId": "c-ni-hao",
+          "candidateIndex": 1,
+          "draft": "nihao",
+          "displayText": "你号",
+          "caret": 2,
+          "segments": [
+            { "text": "你", "reading": "nǐ", "kind": "candidate" },
+            { "text": "号", "reading": "hào", "kind": "candidate" }
+          ],
+          "candidates": [
+            { "id": "c-nihao", "text": "你好", "reading": "nǐ hǎo", "index": 0 },
+            { "id": "c-ni-hao", "text": "你号", "reading": "nǐ hào", "index": 1 },
+            { "id": "c-nihao-mud", "text": "泥好", "reading": "ní hǎo", "index": 2 }
+          ]
+        },
+        {
+          "id": "switch-first",
+          "action": "candidate-switch",
+          "compositionId": "cmp-cjk-001",
+          "candidateId": "c-nihao",
+          "candidateIndex": 0,
+          "draft": "nihao",
+          "displayText": "你好",
+          "caret": 2,
+          "segments": [
+            { "text": "你", "reading": "nǐ", "kind": "candidate" },
+            { "text": "好", "reading": "hǎo", "kind": "candidate" }
+          ]
+        },
+        {
+          "id": "punctuation",
+          "action": "punctuation-convert",
+          "compositionId": "cmp-cjk-001",
+          "draft": "你好,",
+          "displayText": "你好，",
+          "caret": 3,
+          "punctuation": { "input": ",", "output": "，", "converted": true, "mode": "east-asian" },
+          "segments": [
+            { "text": "你好", "reading": "nǐ hǎo", "kind": "candidate" },
+            { "text": "，", "reading": "comma", "kind": "punctuation" }
+          ]
+        },
+        {
+          "id": "commit",
+          "action": "composition-commit",
+          "compositionId": "cmp-cjk-001",
+          "candidateId": "c-nihao",
+          "text": "你好，",
+          "selection": { "start": 8, "end": 8 },
+          "transactionKind": "ime-composition"
+        }
+      ],
+      "finalConfirmation": {
+        "recordId": "final-cjk-candidates",
+        "compositionId": "cmp-cjk-001",
+        "baseText": "今天开会，",
+        "baseSelection": { "start": 5, "end": 5 },
+        "range": { "start": 5, "end": 5 },
+        "text": "你好，",
+        "selection": { "start": 8, "end": 8 },
+        "candidateId": "c-nihao",
+        "confirmedAt": "2026-12-06T01:00:00Z"
+      }
+    },
+    {
+      "id": "cancel-restore",
+      "title": "取消组合并恢复原选区",
+      "description": "候选切换后按 Esc/取消；草稿、历史和校验均不落为已提交内容，选区恢复到组合前。",
+      "fieldId": "note",
+      "initialText": "请输入：",
+      "baseSelection": { "start": 4, "end": 4 },
+      "punctuationEnabled": true,
+      "source": "go-ime-proxy",
+      "frames": [
+        {
+          "id": "start",
+          "action": "composition-start",
+          "compositionId": "cmp-cancel-002",
+          "mode": "mock",
+          "draft": "shiyan",
+          "displayText": "shiyan",
+          "caret": 6,
+          "segments": [{ "text": "shiyan", "reading": "shí yàn", "kind": "raw" }],
+          "candidates": [
+            { "id": "c-shiyan", "text": "实验", "reading": "shí yàn", "index": 0 },
+            { "id": "c-shi-yan", "text": "试验", "reading": "shì yàn", "index": 1 }
+          ],
+          "candidateIndex": 0
+        },
+        {
+          "id": "switch-candidate",
+          "action": "candidate-switch",
+          "compositionId": "cmp-cancel-002",
+          "candidateId": "c-shi-yan",
+          "candidateIndex": 1,
+          "draft": "shiyan",
+          "displayText": "试验",
+          "caret": 2,
+          "segments": [
+            { "text": "试", "reading": "shì", "kind": "candidate" },
+            { "text": "验", "reading": "yàn", "kind": "candidate" }
+          ]
+        },
+        {
+          "id": "cancel",
+          "action": "composition-cancel",
+          "compositionId": "cmp-cancel-002",
+          "reason": "escape",
+          "restoreSelection": true,
+          "selection": { "start": 4, "end": 4 }
+        }
+      ],
+      "finalConfirmation": null
+    },
+    {
+      "id": "failure-readonly-resume",
+      "title": "步骤失败：只读记录与最终确认恢复",
+      "description": "候选确认步骤注入失败；此前帧冻结为只读记录，再次处理时沿用载荷中的最终确认。",
+      "fieldId": "note",
+      "initialText": "故障恢复：",
+      "baseSelection": { "start": 5, "end": 5 },
+      "punctuationEnabled": true,
+      "source": "go-ime-proxy",
+      "frames": [
+        {
+          "id": "start",
+          "action": "composition-start",
+          "compositionId": "cmp-fail-003",
+          "mode": "mock",
+          "draft": "huifu",
+          "displayText": "huifu",
+          "caret": 5,
+          "segments": [{ "text": "huifu", "reading": "huī fù", "kind": "raw" }],
+          "candidates": [
+            { "id": "c-huifu", "text": "恢复", "reading": "huī fù", "index": 0 },
+            { "id": "c-hui-fu", "text": "回复", "reading": "huí fù", "index": 1 }
+          ],
+          "candidateIndex": 0
+        },
+        {
+          "id": "switch-candidate",
+          "action": "candidate-switch",
+          "compositionId": "cmp-fail-003",
+          "candidateId": "c-huifu",
+          "candidateIndex": 0,
+          "draft": "huifu",
+          "displayText": "恢复",
+          "caret": 2
+        },
+        {
+          "id": "punctuation",
+          "action": "punctuation-convert",
+          "compositionId": "cmp-fail-003",
+          "draft": "恢复,",
+          "displayText": "恢复，",
+          "caret": 3,
+          "punctuation": { "input": ",", "output": "，", "converted": true }
+        },
+        {
+          "id": "confirm-failed",
+          "action": "composition-commit",
+          "compositionId": "cmp-fail-003",
+          "candidateId": "c-huifu",
+          "text": "恢复，",
+          "fault": {
+            "code": "IME_STEP_FAILED",
+            "message": "模拟候选确认步骤失败：确认台账不可用",
+            "step": "candidate-confirm",
+            "action": "composition-commit",
+            "frameIndex": 3,
+            "path": "scenes[failure-readonly-resume].frames[3]"
+          }
+        }
+      ],
+      "finalConfirmation": {
+        "recordId": "final-failure-readonly-resume",
+        "compositionId": "cmp-fail-003",
+        "baseText": "故障恢复：",
+        "baseSelection": { "start": 5, "end": 5 },
+        "range": { "start": 5, "end": 5 },
+        "text": "恢复，",
+        "selection": { "start": 8, "end": 8 },
+        "candidateId": "c-huifu",
+        "confirmedAt": "2026-12-06T01:05:00Z"
+      }
+    },
+    {
+      "id": "paste-undo-lifecycle",
+      "title": "粘贴/撤销先结束组合并纳入事务",
+      "description": "组合未提交草稿后触发粘贴；工作区先将组合草稿作为一个原子事务，再执行粘贴。",
+      "fieldId": "note",
+      "initialText": "生命周期 ",
+      "baseSelection": { "start": 5, "end": 5 },
+      "punctuationEnabled": true,
+      "source": "go-ime-proxy",
+      "frames": [
+        {
+          "id": "start",
+          "action": "composition-start",
+          "compositionId": "cmp-life-004",
+          "mode": "mock",
+          "draft": "linshi",
+          "displayText": "临时",
+          "caret": 2,
+          "candidates": [{ "id": "c-linshi", "text": "临时", "reading": "lín shí", "index": 0 }],
+          "candidateIndex": 0
+        },
+        {
+          "id": "paste-while-composing",
+          "action": "workspace-paste",
+          "compositionId": "cmp-life-004",
+          "pasteText": "【粘贴片段】",
+          "flushComposition": true,
+          "transactionKind": "paste"
+        },
+        {
+          "id": "undo-paste",
+          "action": "workspace-undo",
+          "reason": "undo-button",
+          "scope": "last-transaction"
+        }
+      ],
+      "finalConfirmation": null
+    }
+  ]
+}

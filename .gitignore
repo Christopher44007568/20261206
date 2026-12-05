@@ -1,0 +1,6 @@
+/ime-composition-editor
+/ime-proxy
+/tmp-*
+node_modules/
+*.log
+artifacts/browser-smoke.json

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>东亚输入法组合态编辑器</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <h1>东亚输入法组合态编辑器</h1>
+        <p>组合期不提交半截内容；支持候选切换、取消、标点转换、事务历史与失败记录恢复。</p>
+      </div>
+      <div class="service" aria-live="polite">
+        <span id="service-dot" class="dot dot-unknown"></span>
+        <span id="service-status" data-testid="service-status">正在连接 Go 代理…</span>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="editor-column" aria-label="编辑器区域">
+        <nav class="field-tabs" id="field-tabs" role="tablist" aria-label="切换字段">
+          <button type="button" class="field-tab" role="tab" data-field="title" data-testid="field-tab-title">标题</button>
+          <button type="button" class="field-tab" role="tab" data-field="note" data-testid="field-tab-note">正文</button>
+          <button type="button" class="field-tab" role="tab" data-field="review" data-testid="field-tab-review">评审意见</button>
+        </nav>
+
+        <section class="editor-card">
+          <div class="editor-toolbar">
+            <div class="toolbar-group">
+              <button type="button" id="undo-btn" data-testid="undo-btn">撤销</button>
+              <button type="button" id="redo-btn" data-testid="redo-btn">重做</button>
+              <button type="button" id="punctuation-toggle" class="toggle" aria-pressed="true" data-testid="punctuation-toggle">标点转换：开</button>
+              <button type="button" id="reset-field-btn" data-testid="reset-field-btn">重置当前字段</button>
+            </div>
+            <div class="state-chips">
+              <span id="composition-state" class="chip" data-testid="composition-state">空闲</span>
+              <span id="history-state" class="chip" data-testid="history-state">历史 0/0</span>
+              <span id="selection-state" class="chip" data-testid="selection-state">选区 0–0</span>
+            </div>
+          </div>
+
+          <label class="field-label" for="editor" id="field-label">正文</label>
+          <textarea
+            id="editor"
+            data-testid="ime-editor"
+            spellcheck="false"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            aria-describedby="composition-help validation-message"
+          ></textarea>
+
+          <div id="composition-bar" class="composition-bar" hidden data-testid="composition-bar">
+            <div class="composition-meta">
+              <span id="composition-source" class="source-pill" data-testid="composition-source">source</span>
+              <span id="composition-version" class="version-pill" data-testid="composition-version">version</span>
+              <span id="composition-anchor" class="anchor-pill" data-testid="composition-anchor">原选区</span>
+              <span id="composition-mode" class="mode-pill" data-testid="composition-mode">mock</span>
+            </div>
+            <div class="preedit-line">
+              <span id="composition-text" class="preedit-text" data-testid="composition-text"></span><span class="caret-mark" aria-hidden="true"></span>
+            </div>
+            <div id="candidate-list" class="candidate-list" data-testid="candidate-list" role="listbox" aria-label="输入法候选"></div>
+            <div class="composition-actions">
+              <button type="button" id="candidate-prev" data-testid="candidate-prev">上一候选</button>
+              <button type="button" id="candidate-next" data-testid="candidate-next">下一候选</button>
+              <button type="button" id="convert-punctuation-btn" data-testid="convert-punctuation-btn">转换标点</button>
+              <button type="button" id="commit-composition-btn" class="primary" data-testid="commit-composition-btn">确认组合</button>
+              <button type="button" id="cancel-composition-btn" class="danger" data-testid="cancel-composition-btn">取消组合</button>
+            </div>
+          </div>
+
+          <p id="composition-help" class="help">
+            真实东亚输入法的 <code>composition*</code> 事件只更新组合显示；只有确认提交才写入文档和一条撤销事务。
+            模拟载荷模式下可用方向键切换候选，Enter 确认，Esc 取消；取消后恢复组合前选区。
+          </p>
+          <div id="validation-message" class="validation" data-testid="validation-message" role="status">校验：等待输入</div>
+        </section>
+
+        <section class="lifecycle-card">
+          <h2>粘贴 / 撤销 / 原生事件演练</h2>
+          <div class="button-row">
+            <button type="button" id="simulate-paste-btn" data-testid="simulate-paste-btn">粘贴测试文本</button>
+            <button type="button" id="simulate-undo-btn" data-testid="simulate-undo-btn">执行撤销</button>
+            <button type="button" id="dispatch-native-btn" data-testid="dispatch-native-btn">派发合成 composition 事件</button>
+          </div>
+          <p class="note">粘贴样本：<code id="paste-sample">【剪贴板】东亚输入</code>。粘贴或撤销会先结束组合；组合草稿先形成一个原子事务，再执行后续编辑。</p>
+          <div id="event-log" class="event-log" data-testid="event-log" aria-live="polite"></div>
+        </section>
+      </section>
+
+      <aside class="side-column">
+        <section class="panel">
+          <h2>Go 请求代理 · 可渲染载荷</h2>
+          <label class="form-label" for="scene-select">重复测试场景</label>
+          <select id="scene-select" data-testid="scene-select"></select>
+          <div class="button-row wrap">
+            <button type="button" id="load-payload-btn" class="primary" data-testid="load-payload-btn">获取并载入</button>
+            <button type="button" id="next-frame-btn" data-testid="next-frame-btn">应用下一帧</button>
+            <button type="button" id="play-payload-btn" class="primary" data-testid="play-payload-btn">自动播放</button>
+            <button type="button" id="stop-playback-btn" data-testid="stop-playback-btn">停止</button>
+            <button type="button" id="reset-scene-btn" data-testid="reset-scene-btn">重置场景</button>
+          </div>
+          <div id="payload-status" class="payload-status" data-testid="payload-status">尚未从 Go 代理载入载荷。</div>
+          <div id="frame-readout" class="frame-readout" data-testid="frame-readout">帧 0/0</div>
+        </section>
+
+        <section class="panel">
+          <h2>过滤变化后的问题追踪</h2>
+          <div class="filter-grid">
+            <label>来源
+              <select id="filter-source" data-testid="filter-source"><option value="">全部来源</option></select>
+            </label>
+            <label>版本
+              <input id="filter-version" data-testid="filter-version" placeholder="如 2026.12.06.1">
+            </label>
+            <label>字段
+              <select id="filter-field" data-testid="filter-field"><option value="">全部字段</option></select>
+            </label>
+            <label>关键词
+              <input id="filter-text" data-testid="filter-text" placeholder="source / 失败位置">
+            </label>
+          </div>
+          <div class="filter-actions">
+            <button type="button" id="apply-filter-btn" class="primary" data-testid="apply-filter-btn">应用过滤</button>
+            <button type="button" id="clear-filter-btn" data-testid="clear-filter-btn">清空过滤</button>
+          </div>
+          <h3>失败后只读记录</h3>
+          <div id="record-list" class="record-list" data-testid="record-list"></div>
+          <h3>追踪事件</h3>
+          <div id="trace-list" class="trace-list" data-testid="trace-list"></div>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="footer">
+      <span>原生 HTML/CSS/JS + Go 标准库；无第三方运行时依赖。验证：<code>go test ./...</code>、<code>npm test</code>、<code>npm run smoke</code>。</span>
+    </footer>
+  </div>
+  <div id="smoke-result" hidden data-testid="smoke-result"></div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "ime-composition-editor",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "东亚输入法组合态文本编辑器与 Go 确定性模拟载荷代理",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "check:js": "node --check web/ime-core.js && node --check web/ime-workspace.js && node --check web/app.js && node --check tools/browser-smoke.mjs",
+    "smoke": "node tools/browser-smoke.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
