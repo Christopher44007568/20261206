@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>多版本状态对齐器 · Stable ID Aligner</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">⇄</span>
+      <div>
+        <h1>多版本状态对齐器</h1>
+        <p class="subtitle">同一工作区新旧状态按稳定实体 ID 合并 · 新增 / 删除 / 冲突 / 可迁移字段分列 · 事务提交与回滚</p>
+      </div>
+    </div>
+    <div class="service-status" id="service-status" data-state="connecting">
+      <span class="dot" aria-hidden="true"></span>
+      <span id="service-status-text">正在连接 Go mock server…</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="card toolbar-card" aria-label="样例与操作">
+      <div class="toolbar-row">
+        <label class="field-label" for="sample-select">固定样例（Go mock server）</label>
+        <select id="sample-select" class="select" disabled>
+          <option>加载中…</option>
+        </select>
+        <span class="sample-status" id="sample-status"></span>
+        <div class="spacer"></div>
+        <label class="check" title="开启后点击“应用合并”将在提交点强制失败，用于验证当前状态自动恢复">
+          <input type="checkbox" id="inject-failure" />
+          <span>故障注入（模拟提交失败）</span>
+        </label>
+      </div>
+      <div class="toolbar-row actions">
+        <button id="btn-reload" class="btn btn-ghost" type="button">重新加载样例</button>
+        <button id="btn-align" class="btn btn-secondary" type="button">重新运行对齐</button>
+        <button id="btn-compare" class="btn btn-secondary" type="button">导入 vs 重放并列对比</button>
+        <button id="btn-apply" class="btn btn-primary" type="button" disabled>应用合并</button>
+        <button id="btn-rollback" class="btn btn-danger-ghost" type="button" disabled>回滚到旧结构</button>
+      </div>
+      <div id="banner" class="banner banner-idle" role="status" aria-live="polite">
+        尚未执行合并：对齐结果仅为计划，不会修改当前工作区状态。
+      </div>
+    </section>
+
+    <section class="card state-card" aria-label="当前工作区状态">
+      <div class="state-summary" id="state-summary"></div>
+      <div class="state-meta" id="state-meta"></div>
+    </section>
+
+    <nav class="tabs" role="tablist" aria-label="对齐结果分类">
+      <button class="tab is-active" role="tab" data-tab="added" type="button">新增实体 <span class="badge badge-add" id="count-added">0</span></button>
+      <button class="tab" role="tab" data-tab="deleted" type="button">删除候选 <span class="badge badge-del" id="count-deleted">0</span></button>
+      <button class="tab" role="tab" data-tab="conflicts" type="button">冲突 <span class="badge badge-conflict" id="count-conflicts">0</span></button>
+      <button class="tab" role="tab" data-tab="migratable" type="button">可自动迁移字段 <span class="badge badge-mig" id="count-migratable">0</span></button>
+      <button class="tab" role="tab" data-tab="compare" type="button">导入/重放对比 <span class="badge badge-cmp" id="count-cmp">–</span></button>
+      <button class="tab" role="tab" data-tab="records" type="button">冲突记录 <span class="badge badge-log" id="count-records">0</span></button>
+    </nav>
+
+    <section class="panel" data-panel="added" id="panel-added"></section>
+    <section class="panel is-hidden" data-panel="deleted" id="panel-deleted"></section>
+    <section class="panel is-hidden" data-panel="conflicts" id="panel-conflicts"></section>
+    <section class="panel is-hidden" data-panel="migratable" id="panel-migratable"></section>
+    <section class="panel is-hidden" data-panel="compare" id="panel-compare"></section>
+    <section class="panel is-hidden" data-panel="records" id="panel-records"></section>
+
+    <section class="card rulebook-card" aria-label="显式迁移规则书">
+      <h2>显式迁移规则书 <span class="muted" id="rulebook-version"></span></h2>
+      <p class="hint">自动迁移只执行下表中显式声明、且变换可确定执行的规则；任何未声明映射或执行失败的字段都会进入“冲突”，由人工决策。</p>
+      <div class="rule-grid" id="rule-grid"></div>
+    </section>
+
+    <footer class="footer">
+      <span>核心引擎 <code>web/aligner.js</code>（纯 ESM）· 固定样例服务 <code>server/main.go</code>（Go mock server）</span>
+      <span>测试：<code>node test/smoke.mjs</code> · <code>cd server &amp;&amp; go test ./...</code> · <code>node test/server_smoke.mjs</code></span>
+    </footer>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

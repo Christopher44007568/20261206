@@ -1,0 +1,16 @@
+{
+  "name": "multi-version-state-aligner",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "多版本状态对齐器：按稳定实体 ID 合并新旧工作区状态，分列新增/删除/冲突/可迁移字段，事务应用与回滚，导入/重放分歧并列对比；含 Go mock server。",
+  "scripts": {
+    "sync:fixtures": "node scripts/sync-fixtures.mjs",
+    "test": "node test/smoke.mjs",
+    "test:ui": "node test/ui_smoke.mjs",
+    "test:server": "node test/server_smoke.mjs",
+    "test:browser": "node test/browser_smoke.mjs",
+    "test:go": "cd server && go test ./...",
+    "start:server": "cd server && go run . -web ../web -addr 127.0.0.1:18461"
+  }
+}

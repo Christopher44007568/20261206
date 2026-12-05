@@ -1,0 +1,12 @@
+# 构建产物
+server/state-aligner-mock
+server/statealignermock
+*.test
+
+# 依赖与缓存
+node_modules/
+.cache/
+
+# 系统/编辑器
+.DS_Store
+*.swp
