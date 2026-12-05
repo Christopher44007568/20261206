@@ -1,0 +1,5 @@
+/component-timeline
+/component-timeline-*
+/node_modules/
+*.log
+*.out

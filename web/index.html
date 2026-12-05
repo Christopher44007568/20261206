@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>组件状态时间线 · 本地恢复与分支演练</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">TL</div>
+          <div>
+            <h1>组件状态时间线</h1>
+            <p>用户操作 · 状态快照 · 渲染结果 · 任意节点恢复与新分支续作</p>
+          </div>
+        </div>
+        <div class="top-meta">
+          <span id="api-status" class="api-status" data-status="loading">正在连接 Go 处理器…</span>
+          <span class="clock"><span data-clock>--:--:--</span></span>
+        </div>
+      </header>
+
+      <div id="notice-bar" class="notice-bar" hidden></div>
+      <div id="busy-indicator" class="busy-indicator" hidden></div>
+
+      <section class="toolbar" aria-label="时间线与联调操作">
+        <button type="button" class="btn btn-primary" data-action="fetch-stage">拉取组件状环节数据</button>
+        <button type="button" class="btn btn-secondary" data-action="fetch-stage" data-slow="1">发起 1.2s 旧请求演练</button>
+        <button type="button" class="btn btn-secondary" data-action="recheck-current">重新核对当前版本</button>
+        <button type="button" class="btn btn-secondary" data-action="external-update" data-kind="full">模拟外部版本更新</button>
+        <button type="button" class="btn btn-ghost" data-action="reset-demo">重置演示</button>
+        <div class="toolbar-stats">
+          <span>节点 <strong id="node-count">1</strong></span>
+          <span>恢复 <strong id="restore-count">0</strong> 次</span>
+        </div>
+      </section>
+
+      <main class="layout">
+        <section class="column workbench" aria-label="组件工作台">
+          <article class="card stage-card">
+            <div class="card-head">
+              <div>
+                <h2>组件状环节</h2>
+                <p class="card-subtitle">Go 请求处理器输出固定字段，并返回明确状态</p>
+              </div>
+              <span id="stage-status-badge" class="badge badge-ready">就绪</span>
+            </div>
+            <dl class="contract-grid">
+              <div><dt>stage</dt><dd><code id="stage-id">component_state</code></dd></div>
+              <div><dt>dataVersion</dt><dd><code id="data-version">ext-v1</code></dd></div>
+              <div><dt>serverRevision</dt><dd><code id="server-revision">1</code></dd></div>
+              <div><dt>apiVersion</dt><dd><code>component-timeline-api/1.0</code></dd></div>
+            </dl>
+            <div id="version-banner" class="version-banner is-idle"></div>
+            <button type="button" id="sync-external-btn" class="btn btn-primary btn-small" data-action="sync-external" hidden>载入 Go 当前版本并写入新分支</button>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <div>
+                <h2>未提交草稿</h2>
+                <p class="card-subtitle">输入只更新草稿；保存后才生成时间线快照，清理历史不会删除它</p>
+              </div>
+              <button type="button" class="btn btn-primary" data-action="save-draft">保存草稿并记录节点</button>
+            </div>
+            <div class="draft-grid">
+              <label>组件标题
+                <input id="draft-title" type="text" data-draft-field="title" maxlength="80" autocomplete="off" />
+              </label>
+              <label>负责人
+                <input id="draft-owner" type="text" data-draft-field="owner" maxlength="30" autocomplete="off" />
+              </label>
+              <label>优先级
+                <select id="draft-priority" data-draft-field="priority">
+                  <option value="low">low</option>
+                  <option value="medium">medium</option>
+                  <option value="high">high</option>
+                  <option value="urgent">urgent</option>
+                </select>
+              </label>
+              <label class="draft-note">备注
+                <textarea id="draft-note" data-draft-field="note" rows="3" maxlength="240"></textarea>
+              </label>
+            </div>
+            <div class="confirm-row">
+              <button type="button" class="btn btn-success" data-action="confirm-stage">确认组件状环节</button>
+              <span class="hint">确认时携带当前 <code>expectedVersion</code>；旧请求晚到不会替换确认结果</span>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-head"><h2>Go 外部数据快照</h2><span class="hint" id="external-updated">—</span></div>
+            <dl class="external-fields">
+              <div><dt>标题</dt><dd id="external-title">—</dd></div>
+              <div><dt>负责人</dt><dd id="external-owner">—</dd></div>
+              <div><dt>优先级</dt><dd id="external-priority">—</dd></div>
+              <div><dt>备注</dt><dd id="external-note">—</dd></div>
+            </dl>
+            <ul id="external-items" class="external-items"></ul>
+          </article>
+
+          <article class="card">
+            <div class="card-head"><h2>当前结果视图</h2><span class="hint">恢复后立即显示节点保存的渲染结果</span></div>
+            <div id="current-result" class="result-panel"></div>
+          </article>
+
+          <article class="card confirmation-card-wrap">
+            <div class="card-head"><h2>确认结果</h2><span class="hint">权威结果保护</span></div>
+            <div id="confirmation-panel" class="result-panel"></div>
+          </article>
+        </section>
+
+        <aside class="column timeline-column" aria-label="组件状态时间线">
+          <article class="card timeline-card">
+            <div class="card-head timeline-head">
+              <div>
+                <h2>本地时间线</h2>
+                <p class="card-subtitle">节点保存业务状态与渲染状态；恢复旧节点后的新操作进入新分支</p>
+              </div>
+              <button type="button" class="btn btn-danger btn-small" data-action="clear-history">清理历史</button>
+            </div>
+            <div class="filter-row" role="group" aria-label="时间线筛选">
+              <button type="button" class="filter-btn is-active" data-action="set-filter" data-filter="all">全部</button>
+              <button type="button" class="filter-btn" data-action="set-filter" data-filter="actions">操作</button>
+              <button type="button" class="filter-btn" data-action="set-filter" data-filter="branch">分支起点</button>
+            </div>
+            <div id="branch-summary" class="branch-summary"></div>
+            <ol id="timeline-list" class="timeline-list" aria-live="polite"></ol>
+          </article>
+
+          <article class="card">
+            <div class="card-head"><h2>操作事件流</h2></div>
+            <ul id="event-log" class="event-log"></ul>
+          </article>
+
+          <article class="card diagnostics-card">
+            <div class="card-head"><h2>运行时防护</h2></div>
+            <p id="runtime-diagnostics" class="diagnostics"></p>
+            <p class="hint">DOM 事件使用根节点委托，构造时注册一次；时钟定时器按键复用。重复恢复只切换快照与请求世代，不会再次绑定监听器或创建定时器。</p>
+          </article>
+        </aside>
+      </main>
+
+      <footer class="footer">
+        <span>本地演示：Go stdlib HTTP + 原生 ES Modules，无第三方依赖、无需构建。</span>
+        <code>go run .</code>
+      </footer>
+    </div>
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>
