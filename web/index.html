@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>批量编辑确认中心</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">批</div>
+          <div>
+            <h1>批量编辑确认中心</h1>
+            <p>多条记录批量编辑 · 共同字段 · 冲突例外 · 版本化结构化结果</p>
+          </div>
+        </div>
+        <div class="top-status" id="connectionStatus" role="status">
+          <span class="status-dot"></span>
+          <span id="connectionText">正在连接 Go Mock API…</span>
+          <code id="backendVersionBadge">版本加载中</code>
+        </div>
+      </header>
+
+      <div id="versionBanner" class="version-banner" hidden></div>
+
+      <main class="layout">
+        <section class="workspace" aria-label="批量编辑工作区">
+          <section class="card" aria-labelledby="records-title">
+            <div class="card-head">
+              <div>
+                <h2 id="records-title"><span class="step-no">1</span>记录清单与可筛选冲突</h2>
+                <p>筛选只改变列表可见性；预览、保存和提交始终覆盖完整批次。</p>
+              </div>
+              <label class="search-box">
+                <span>搜索</span>
+                <input id="recordSearch" type="search" placeholder="记录 ID / 客户 / 负责人" autocomplete="off" />
+              </label>
+            </div>
+            <div class="filter-bar" id="filterBar" role="tablist" aria-label="记录筛选">
+              <button type="button" class="filter-tab is-active" data-filter="all" role="tab" aria-selected="true">全部 <b data-count="all">0</b></button>
+              <button type="button" class="filter-tab filter-conflict" data-filter="conflict" role="tab" aria-selected="false">冲突记录 <b data-count="conflict">0</b></button>
+              <button type="button" class="filter-tab" data-filter="ready" role="tab" aria-selected="false">待处理 <b data-count="ready">0</b></button>
+              <button type="button" class="filter-tab filter-success" data-filter="succeeded" role="tab" aria-selected="false">已成功 <b data-count="succeeded">0</b></button>
+              <button type="button" class="filter-tab filter-failed" data-filter="failed" role="tab" aria-selected="false">失败 <b data-count="failed">0</b></button>
+              <button type="button" class="filter-tab" data-filter="skipped" role="tab" aria-selected="false">已跳过 <b data-count="skipped">0</b></button>
+            </div>
+            <p class="scope-note" id="scopeNote"></p>
+            <div class="table-wrap">
+              <table class="records-table">
+                <thead>
+                  <tr>
+                    <th>记录 / 客户</th>
+                    <th>当前共同相关值</th>
+                    <th>版本</th>
+                    <th>状态与冲突依据</th>
+                    <th class="actions-col">例外操作</th>
+                  </tr>
+                </thead>
+                <tbody id="recordsBody"></tbody>
+              </table>
+            </div>
+            <div class="empty-state" id="recordsEmpty" hidden>当前筛选条件下没有记录。</div>
+          </section>
+
+          <section class="card" aria-labelledby="common-title">
+            <div class="card-head">
+              <div>
+                <h2 id="common-title"><span class="step-no">2</span>共同字段</h2>
+                <p>共同补丁独立保存在 <code>bec:v1:common:&lt;batchId&gt;</code>，不会与例外记录混存。</p>
+              </div>
+              <div class="card-actions">
+                <button type="button" class="btn btn-ghost" id="undoCommonBtn">撤销本次共同修改</button>
+                <button type="button" class="btn btn-primary" id="saveCommonBtn">保存共同字段</button>
+              </div>
+            </div>
+            <div class="field-grid" id="commonFields"></div>
+            <div class="save-meta" id="commonMeta"></div>
+          </section>
+
+          <section class="card" aria-labelledby="exceptions-title">
+            <div class="card-head">
+              <div>
+                <h2 id="exceptions-title"><span class="step-no">3</span>冲突记录与例外</h2>
+                <p>例外按记录 ID 单独保存；可覆盖共同字段，也可明确标记本次跳过。</p>
+              </div>
+              <button type="button" class="btn btn-soft" id="showConflictFilterBtn">只看冲突清单</button>
+            </div>
+            <div id="exceptionList" class="exception-list"></div>
+          </section>
+
+          <section class="card review-card" aria-labelledby="review-title">
+            <div class="card-head">
+              <div>
+                <h2 id="review-title"><span class="step-no">4</span>提交前核对</h2>
+                <p>Go Mock 返回带计划版本、字段前后值和指纹的结构化预览。</p>
+              </div>
+              <div class="card-actions">
+                <button type="button" class="btn btn-ghost" id="cancelReviewBtn">返回修改</button>
+                <button type="button" class="btn btn-primary" id="previewBtn">生成核对预览</button>
+              </div>
+            </div>
+            <div id="planSummary" class="summary-grid"></div>
+            <div id="planContent"></div>
+          </section>
+
+          <section class="card result-card" aria-labelledby="result-title">
+            <div class="card-head">
+              <div>
+                <h2 id="result-title"><span class="step-no">5</span>执行结果与重试</h2>
+                <p>提交失败会保留草稿和原因；重试只发送历史失败项，已确认记录不重复写入。</p>
+              </div>
+            </div>
+            <div id="resultPanel"></div>
+          </section>
+        </section>
+
+        <aside class="sidebar">
+          <section class="card mock-card" aria-labelledby="mock-title">
+            <h2 id="mock-title">Go Mock 联调控制台</h2>
+            <div id="mockState" class="mock-state"></div>
+            <div class="mock-buttons">
+              <button type="button" class="btn btn-warning" id="faultBtn">注入一次部分失败</button>
+              <button type="button" class="btn btn-ghost" id="clearFaultBtn">清除故障</button>
+              <button type="button" class="btn btn-soft" id="advanceVersionBtn">模拟后台新版本</button>
+              <button type="button" class="btn btn-danger-ghost" id="resetMockBtn">重置 Mock</button>
+              <button type="button" class="btn btn-ghost" id="refreshContextBtn">刷新上下文</button>
+            </div>
+            <div class="event-log" aria-live="polite">
+              <h3>版本与审计事件</h3>
+              <ol id="eventLog"></ol>
+            </div>
+            <details class="api-details">
+              <summary>核对接口与结构化依据</summary>
+              <ul class="api-list">
+                <li><code>GET /api/batch/context</code></li>
+                <li><code>POST /api/batch/plan</code></li>
+                <li><code>POST /api/batch/submit</code></li>
+                <li><code>POST /api/batch/confirmations/{id}/retry</code></li>
+                <li><code>POST /api/batch/confirmations/{id}/cancel</code></li>
+                <li><code>POST /api/batch/mock/advance-version</code></li>
+              </ul>
+              <button type="button" class="btn btn-ghost" id="showJsonBtn">查看最近结构化结果</button>
+              <pre id="jsonEvidence" class="json-evidence" hidden></pre>
+            </details>
+          </section>
+
+          <section class="card rules-card">
+            <h2>一致性保证</h2>
+            <ul class="rule-list">
+              <li>筛选是视图状态，不改变保存草稿或提交范围。</li>
+              <li>共同字段与例外记录使用独立存储键。</li>
+              <li>后台新版本会使旧预览失效；已结束确认不被事件回写。</li>
+              <li>重试仅处理失败记录，并展示版本前后标记。</li>
+            </ul>
+          </section>
+        </aside>
+      </main>
+    </div>
+
+    <div id="modalRoot"></div>
+    <div id="toastRoot" class="toast-root" aria-live="assertive"></div>
+    <script type="module" src="/app.mjs"></script>
+  </body>
+</html>

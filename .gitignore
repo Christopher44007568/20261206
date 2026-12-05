@@ -1,0 +1,6 @@
+/batch-edit-center
+/bin/
+*.out
+*.log
+.DS_Store
+node_modules/
