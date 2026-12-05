@@ -1,0 +1,180 @@
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+body {
+  margin: 0;
+  background: #f4f6f8;
+  color: #1f2933;
+}
+
+.topbar {
+  background: #102a43;
+  color: #f0f4f8;
+  padding: 16px 24px;
+}
+
+.topbar h1 {
+  margin: 0 0 8px;
+  font-size: 20px;
+}
+
+.status-line,
+.entry-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.badge {
+  background: #334e68;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 12px;
+}
+
+.badge.online {
+  background: #2f855a;
+}
+
+.badge.offline {
+  background: #c53030;
+}
+
+.badge.entry {
+  background: #6b46c1;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  gap: 16px;
+  padding: 16px 24px;
+}
+
+.card {
+  background: #fff;
+  border: 1px solid #d9e2ec;
+  border-radius: 10px;
+  padding: 16px;
+}
+
+.card h2 {
+  margin-top: 0;
+  font-size: 15px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 6px 8px;
+  border-bottom: 1px solid #e4e7eb;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+input,
+select,
+button {
+  font: inherit;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid #9fb3c8;
+}
+
+button {
+  background: #2563eb;
+  color: #fff;
+  border-color: #2563eb;
+  cursor: pointer;
+}
+
+.entry-switch button {
+  background: #486581;
+  border-color: #486581;
+}
+
+.list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-size: 13px;
+}
+
+.list li {
+  padding: 6px 0;
+  border-bottom: 1px solid #f0f4f8;
+}
+
+.empty {
+  color: #829ab1;
+}
+
+.queue-item.status-pending {
+  color: #b7791f;
+}
+
+.queue-item.status-blocked {
+  color: #c53030;
+}
+
+.queue-item.status-completed,
+.queue-item.status-ready-to-sync {
+  color: #2f855a;
+}
+
+.conflict-item {
+  border-left: 4px solid #c53030;
+  padding-left: 8px;
+}
+
+.flash {
+  margin: 12px 24px 0;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #e6fffa;
+  border: 1px solid #81e6d9;
+  min-height: 18px;
+  font-size: 13px;
+}
+
+.flash.error {
+  background: #fff5f5;
+  border-color: #feb2b2;
+}
+
+.hint {
+  color: #627d98;
+  font-size: 12px;
+}
+
+@media (prefers-color-scheme: dark) {
+  body {
+    background: #0f172a;
+    color: #e2e8f0;
+  }
+
+  .card {
+    background: #1e293b;
+    border-color: #334155;
+  }
+
+  th,
+  td {
+    border-color: #334155;
+  }
+}

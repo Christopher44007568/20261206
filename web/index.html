@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>离线能力清单编排器</title>
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <h1>离线能力清单编排器</h1>
+      <div class="status-line">
+        <span id="network-status" class="badge">—</span>
+        <span id="entry-badge" class="badge entry">entry-a</span>
+        <span id="manifest-version" class="badge"></span>
+        <span id="draft-count" class="badge"></span>
+        <span id="conflict-count" class="badge"></span>
+      </div>
+      <div class="entry-switch">
+        并行入口：
+        <button type="button" data-entry="entry-a">入口 A</button>
+        <button type="button" data-entry="entry-b">入口 B</button>
+      </div>
+    </header>
+
+    <div id="flash" class="flash"></div>
+
+    <main class="grid">
+      <section class="card">
+        <h2>1. 按页面 / 操作声明断网策略</h2>
+        <table>
+          <thead>
+            <tr><th>类型</th><th>能力</th><th>断网策略</th><th>离线草稿</th></tr>
+          </thead>
+          <tbody id="capability-list"></tbody>
+        </table>
+      </section>
+
+      <section class="card">
+        <h2>2. 离线草稿（清单修改不会删除）</h2>
+        <div class="row">
+          <input id="draft-capability" placeholder="能力 ID，如 page-profile" />
+          <input id="draft-payload" placeholder="草稿内容" />
+          <button type="button" id="btn-save-draft">保存草稿</button>
+        </div>
+        <ul id="draft-list" class="list"></ul>
+      </section>
+
+      <section class="card">
+        <h2>3. 延后操作队列（延后项不能标记完成）</h2>
+        <div class="row">
+          <input id="queue-capability" placeholder="操作能力 ID，如 op-pay" />
+          <button type="button" id="btn-enqueue">入队</button>
+          <input id="complete-op" placeholder="操作 ID 标记完成" />
+          <button type="button" id="btn-complete">标记完成</button>
+        </div>
+        <ul id="queue-list" class="list"></ul>
+      </section>
+
+      <section class="card">
+        <h2>4. 恢复网络后的可用范围预览</h2>
+        <div id="recovery-preview"></div>
+        <button type="button" id="btn-resume">模拟恢复网络（仅在允许范围继续）</button>
+      </section>
+
+      <section class="card">
+        <h2>5. 缓存版本核对</h2>
+        <div class="row">
+          <button type="button" id="btn-check-version">核对版本并定位受影响能力</button>
+          <button type="button" id="btn-apply-version">对齐服务端缓存版本</button>
+          <button type="button" id="btn-empty-sample">请求空结果样例（仅当前请求）</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>6. 清单历史与回退</h2>
+        <div class="row">
+          <input id="rollback-version" placeholder="回退到版本号" />
+          <button type="button" id="btn-rollback">查看变化并回退</button>
+        </div>
+        <ul id="history-list" class="list"></ul>
+      </section>
+
+      <section class="card">
+        <h2>7. 后台写回与矛盾结果（保留两份来源）</h2>
+        <div class="row">
+          <input id="writeback-capability" placeholder="能力 ID，如 op-tag" />
+          <button type="button" id="btn-write-back">模拟矛盾写回</button>
+        </div>
+        <ul id="conflict-list" class="list"></ul>
+      </section>
+    </main>
+
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>

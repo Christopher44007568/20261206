@@ -1,0 +1,3 @@
+simulator/ocm-sim
+simulator/*.test.binary
+node_modules/

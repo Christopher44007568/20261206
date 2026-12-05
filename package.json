@@ -1,0 +1,11 @@
+{
+  "name": "offline-capability-manifest",
+  "version": "1.0.0",
+  "description": "Offline capability manifest orchestrator with Go data simulator",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "start": "cd simulator && go run ."
+  }
+}
