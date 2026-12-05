@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>依赖图多步骤表单</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header>
+  <h1>多步骤表单 · 依赖图驱动</h1>
+  <p class="sub">字段 / 附件 / 阶段结论的变更只使真实依赖的步骤失效，其余草稿保留；依赖与草稿持久化在浏览器 localStorage。</p>
+</header>
+<main>
+  <section id="wizard">
+    <nav id="step-nav" aria-label="步骤导航"></nav>
+    <div id="step-panel"></div>
+  </section>
+  <aside id="side">
+    <section id="graph-view">
+      <h2>依赖图（持久化于浏览器）</h2>
+      <div id="graph-body"></div>
+    </section>
+    <section id="recovery-view">
+      <h2>可恢复区</h2>
+      <div id="recovery-body"></div>
+    </section>
+  </aside>
+  <section id="batch-panel">
+    <h2>批量处理 · 跨步骤字段依赖器</h2>
+    <p class="sub">后台每 5s 刷新记录列表，勾选草稿、城市选择与焦点均会保留。</p>
+    <div id="batch-toolbar">
+      <button id="batch-submit" type="button">批量提交选中记录</button>
+      <span id="batch-meta"></span>
+    </div>
+    <table id="batch-table">
+      <thead><tr><th>选择</th><th>记录</th><th>区域(前置)</th><th>城市(依赖)</th><th>结果</th></tr></thead>
+      <tbody id="batch-body"></tbody>
+    </table>
+  </section>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="/js/main.js"></script>
+</body>
+</html>
