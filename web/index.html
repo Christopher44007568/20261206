@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>重复分组焦点管理</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>重复分组焦点管理</h1>
+    <div class="toolbar">
+      <label>模拟延迟(ms)
+        <input id="delayInput" type="number" value="1500" min="0" step="100" />
+      </label>
+      <button id="addGroupBtn" type="button">新增分组</button>
+      <button id="validateBtn" type="button">校验全部</button>
+      <button id="submitBtn" type="button">最终提交</button>
+    </div>
+  </header>
+
+  <!-- 表单总摘要：隐藏分组的错误也必须出现在这里 -->
+  <section id="globalSummary" class="global-summary" aria-live="polite" tabindex="-1">
+    <h2>表单总摘要</h2>
+    <p id="globalStatus">暂无错误</p>
+    <ul id="globalErrorList"></ul>
+  </section>
+
+  <main id="groupsContainer" aria-label="重复字段组列表"></main>
+
+  <!-- 可恢复区：删除的组（错误、草稿、附件）暂存于此，可撤销恢复 -->
+  <section id="recoveryZone" class="recovery" aria-live="polite">
+    <h2>可恢复区</h2>
+    <ul id="recoveryList"></ul>
+  </section>
+
+  <!-- 任务面板：迟到响应与取消任务的可见范围，不影响数据留存 -->
+  <section id="taskPanel" class="tasks" aria-live="polite">
+    <h2>进行中的任务</h2>
+    <ul id="taskList"></ul>
+    <p id="stagingStatus" class="staging">本地暂存：未提交</p>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>

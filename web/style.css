@@ -1,0 +1,46 @@
+* { box-sizing: border-box; }
+body {
+  font-family: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+  margin: 0 auto;
+  max-width: 960px;
+  padding: 16px;
+  color: #1f2933;
+  background: #f7f8fa;
+}
+header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+.toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+button { padding: 6px 12px; border: 1px solid #9aa5b1; border-radius: 6px; background: #fff; cursor: pointer; }
+button:hover { background: #eef2f7; }
+button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
+  outline: 3px solid #2680c2;
+  outline-offset: 2px;
+}
+.group {
+  background: #fff;
+  border: 1px solid #d9dee4;
+  border-radius: 8px;
+  margin: 12px 0;
+  padding: 12px;
+}
+.group.hidden-group .group-body { display: none; }
+.group-header { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.group-title { font-weight: 600; font-size: 1.05rem; border-radius: 4px; padding: 2px 6px; }
+.group-actions { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+.row { display: flex; gap: 8px; margin: 6px 0; align-items: center; }
+.row input { padding: 6px; border: 1px solid #bcc4ce; border-radius: 4px; }
+.group-summary { color: #b42318; margin: 6px 0; }
+.group-summary.ok { color: #1a7f37; }
+.attachments { font-size: 0.9rem; color: #52606d; }
+.global-summary, .recovery, .tasks {
+  background: #fff;
+  border: 1px solid #d9dee4;
+  border-radius: 8px;
+  padding: 12px;
+  margin: 12px 0;
+}
+.global-summary.has-errors { border-color: #b42318; }
+.global-summary li.hidden-error::after { content: "（来自隐藏分组）"; color: #7b8794; font-size: 0.85em; }
+.recovery li, .tasks li { margin: 4px 0; }
+.staging { color: #9c6500; font-weight: 600; }
+.staging.submitted { color: #1a7f37; }
+.badge { font-size: 0.8rem; background: #e4e7eb; border-radius: 10px; padding: 1px 8px; }
