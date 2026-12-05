@@ -1,0 +1,10 @@
+{
+  "name": "wizardflow-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Browser modules for the history-driven step wizard",
+  "scripts": {
+    "test": "node --test test/node/*.test.js"
+  }
+}

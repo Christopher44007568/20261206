@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>步骤向导 · 前进后退 / 历史驱动</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>部署步骤向导</h1>
+    <div class="faultbox">
+      <label>异常路径模拟
+        <select id="faultSelect">
+          <option value="">正常路径</option>
+          <option value="FAULT_500">500 内部错误（可重试/本地兜底）</option>
+          <option value="FAULT_TIMEOUT">504 超时（可重试）</option>
+          <option value="FAULT_409">409 历史锁失效（重新同步）</option>
+        </select>
+      </label>
+      <span id="historyCount" class="pill">历史节点: 1</span>
+      <span id="restoreBadge" class="pill hidden">已从刷新恢复</span>
+    </div>
+  </header>
+
+  <nav id="stepper" class="stepper" aria-label="wizard steps"></nav>
+
+  <main>
+    <section id="panel" class="panel" aria-live="polite"></section>
+
+    <section class="notices">
+      <div id="notice" class="notice"></div>
+      <div id="invalidationInfo" class="invalidation"></div>
+    </section>
+
+    <section class="actions">
+      <button id="backBtn" type="button">上一步</button>
+      <button id="nextBtn" type="button" class="primary">下一步</button>
+      <button id="saveBtn" type="button">保存</button>
+      <button id="cancelBtn" type="button">取消</button>
+      <button id="clearBtn" type="button">清理</button>
+    </section>
+  </main>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
