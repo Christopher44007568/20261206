@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>响应式字段顺序编辑器</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <h1>响应式字段顺序编辑器</h1>
+      <p class="subtitle">桌面 / 平板 / 手机三套布局独立配置，DOM 顺序与键盘 Tab 顺序始终一致</p>
+    </header>
+
+    <main class="layout-shell">
+      <section class="toolbar" aria-label="设备与操作工具栏">
+        <div class="device-switcher" role="tablist" aria-label="设备预览">
+          <button type="button" role="tab" class="device-tab" data-device="desktop" aria-selected="true">🖥️ 桌面</button>
+          <button type="button" role="tab" class="device-tab" data-device="tablet" aria-selected="false">📱 平板</button>
+          <button type="button" role="tab" class="device-tab" data-device="mobile" aria-selected="false">📲 手机</button>
+        </div>
+        <div class="toolbar-actions">
+          <button type="button" id="btn-add-group" class="btn">＋ 新分组</button>
+          <button type="button" id="btn-simulate-remote" class="btn btn-secondary">⏳ 模拟后台变更</button>
+          <button type="button" id="btn-discard" class="btn btn-secondary">↩ 放弃本设备修改</button>
+          <button type="button" id="btn-save" class="btn btn-primary">💾 保存当前设备</button>
+        </div>
+      </section>
+
+      <section class="status-bar" aria-live="polite">
+        <span id="status-text">初始化中…</span>
+        <span id="rev-text"></span>
+        <span id="latency-text"></span>
+      </section>
+
+      <div class="work-area">
+        <section class="preview-pane" aria-label="表单预览与编辑">
+          <div id="preview-frame" class="preview-frame preview-desktop">
+            <form id="demo-form" novalidate>
+              <div id="form-root"></div>
+            </form>
+          </div>
+
+          <section class="recoverable" aria-labelledby="recover-title">
+            <h2 id="recover-title">🗃️ 可恢复区（隐藏字段：值与错误均保留）</h2>
+            <div id="recover-root" class="recover-root">
+              <p class="empty-hint">当前设备没有隐藏字段</p>
+            </div>
+          </section>
+        </section>
+
+        <aside class="side-pane" aria-label="状态与差异比较">
+          <section class="panel">
+            <h2>本设备草稿状态</h2>
+            <ul id="dirty-list" class="dirty-list"></ul>
+          </section>
+          <section class="panel">
+            <h2>与服务器快照比较</h2>
+            <p class="panel-hint">本地 Go API 带延迟返回，以下为延迟结果与当前草稿的字段级差异。</p>
+            <ul id="diff-list" class="diff-list"></ul>
+          </section>
+          <section class="panel">
+            <h2>验证说明</h2>
+            <ul class="panel-hint compact">
+              <li>字段按钮全部可键盘操作，视觉顺序 = DOM 顺序 = Tab 顺序。</li>
+              <li>切换设备只切换当前编辑目标，未保存修改按设备保留。</li>
+              <li>隐藏字段从 DOM 移除，其值与错误移入可恢复区，可完整还原。</li>
+              <li>保存失败自动回滚顺序并把焦点还给原控件。</li>
+              <li>后台合并只更新干净设备，绝不挤掉正在编辑的草稿。</li>
+            </ul>
+          </section>
+        </aside>
+      </div>
+    </main>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
