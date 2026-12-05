@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>本地签名链接校验器</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>本地签名链接校验器</h1>
+    <p class="subtitle">纯前端样例 · HMAC-SHA256 · 密钥与完整签名不会展示在普通视图</p>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="generate" role="tab">生成链接</button>
+    <button class="tab" data-tab="verify" role="tab">验证链接</button>
+    <button class="tab" data-tab="boundary" role="tab">边界数据核对</button>
+  </nav>
+
+  <main>
+    <section id="panel-generate" class="panel active">
+      <h2>生成签名链接</h2>
+      <div class="field">
+        <label for="gen-key">签名密钥（仅保存在本机，普通视图不显示）</label>
+        <input id="gen-key" type="password" autocomplete="off" placeholder="输入 HMAC 密钥" />
+      </div>
+      <div class="field">
+        <label for="gen-path">资源路径</label>
+        <input id="gen-path" type="text" value="/reports/2026" />
+      </div>
+      <div class="field">
+        <label for="gen-ttl">有效期</label>
+        <div class="row">
+          <input id="gen-ttl" type="number" min="1" value="10" />
+          <select id="gen-ttl-unit">
+            <option value="60">分钟</option>
+            <option value="3600">小时</option>
+            <option value="1">秒</option>
+          </select>
+        </div>
+      </div>
+      <fieldset class="field">
+        <legend>权限声明（scope）</legend>
+        <label><input type="checkbox" class="gen-scope" value="read" checked /> read（读取）</label>
+        <label><input type="checkbox" class="gen-scope" value="write" /> write（写入）</label>
+        <label><input type="checkbox" class="gen-scope" value="admin" /> admin（管理）</label>
+      </fieldset>
+      <button id="btn-generate" class="primary">生成签名链接</button>
+
+      <div id="gen-result" class="result hidden">
+        <h3>生成结果</h3>
+        <p class="masked-link" id="gen-masked-link"></p>
+        <p class="meta" id="gen-expiry"></p>
+        <div class="row">
+          <button id="btn-copy">复制完整链接</button>
+          <button id="btn-send-to-verify">发送到验证页</button>
+        </div>
+        <p class="note">复制仅拷贝原文，不会延长有效期；过期时间已签名固化在链接中。</p>
+      </div>
+    </section>
+
+    <section id="panel-verify" class="panel">
+      <h2>验证签名链接</h2>
+      <div class="field">
+        <label for="ver-key">签名密钥（普通视图不显示）</label>
+        <input id="ver-key" type="password" autocomplete="off" placeholder="验证所用的 HMAC 密钥" />
+      </div>
+      <div class="field">
+        <label for="ver-link">待验证链接</label>
+        <textarea id="ver-link" rows="3" placeholder="粘贴完整签名链接"></textarea>
+      </div>
+      <div class="field">
+        <label for="ver-required">业务所需权限</label>
+        <select id="ver-required">
+          <option value="read">read（读取）</option>
+          <option value="write">write（写入）</option>
+          <option value="admin">admin（管理）</option>
+        </select>
+      </div>
+      <button id="btn-verify" class="primary">验证</button>
+
+      <div id="ver-result" class="result hidden">
+        <div class="badge-row">
+          <span id="ver-badge" class="badge"></span>
+          <span id="ver-code" class="code"></span>
+        </div>
+        <p id="ver-reason" class="reason"></p>
+        <dl id="ver-claims" class="claims hidden"></dl>
+        <button id="btn-action" disabled>执行业务动作（模拟）</button>
+        <p id="ver-blocknote" class="note"></p>
+        <ul id="action-log" class="action-log"></ul>
+      </div>
+    </section>
+
+    <section id="panel-boundary" class="panel">
+      <h2>边界数据核对（Go mock server）</h2>
+      <p class="note">从 mock server 获取边界测试数据，用前端逻辑验证并与预期比对。核对使用 mock 演示密钥，界面不展示该密钥。</p>
+      <div class="row">
+        <button id="btn-fetch-vectors" class="primary">获取边界数据并核对</button>
+        <span id="boundary-status" class="meta"></span>
+      </div>
+      <table id="boundary-table" class="hidden">
+        <thead>
+          <tr><th>用例</th><th>说明</th><th>预期</th><th>实际</th><th>结论</th></tr>
+        </thead>
+        <tbody id="boundary-tbody"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span id="persist-status" class="meta"></span>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
