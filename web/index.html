@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>可配置浏览器历史合并器</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <h1>浏览器历史合并器演示</h1>
+      <div class="meta">
+        <span>接口版本：<code id="api-version">加载中…</code></span>
+        <span>选中：<code id="selection-count">0</code></span>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="panel">
+        <div class="toolbar">
+          <input
+            id="filter-input"
+            type="search"
+            placeholder="连续输入筛选（窗口内合并历史）"
+            autocomplete="off"
+          />
+          <button id="apply-filter" type="button">应用筛选</button>
+          <button id="back-btn" type="button">后退</button>
+          <button id="forward-btn" type="button">前进</button>
+          <button id="close-btn" class="warn" type="button">关闭模块</button>
+          <button id="reenter-btn" type="button">重新进入</button>
+        </div>
+
+        <div class="pager">
+          <button id="prev-page" type="button">上一页</button>
+          <span>第 <code id="page-num">1</code> 页</span>
+          <button id="next-page" type="button">下一页</button>
+          <span id="status" class="status"></span>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>选择</th>
+              <th>ID（稳定身份）</th>
+              <th>名称</th>
+              <th>城市</th>
+              <th>分数</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </section>
+
+      <aside class="panel history-panel">
+        <h2>历史节点（合并后）</h2>
+        <p class="hint">
+          筛选在 1 秒窗口内合并；同记录编辑合并；分页永不合并。
+          点击节点可跳转，后退只经过这些可理解的状态。
+        </p>
+        <ol id="history-list"></ol>
+      </aside>
+    </main>
+
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>

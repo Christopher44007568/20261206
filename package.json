@@ -1,0 +1,13 @@
+{
+  "name": "configurable-history-merger",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "可配置的浏览器历史合并器：连续筛选、连续编辑、分页采用不同合并策略",
+  "scripts": {
+    "test": "node --test",
+    "apitest": "cd api/sample && go test ./...",
+    "build:api": "cd api/sample && go build -o ../../bin/sample-api .",
+    "start": "cd api/sample && go run . -addr :8080 -web ../../web"
+  }
+}
