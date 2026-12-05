@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <title>表单批量填充预演台</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">填</div>
+      <div>
+        <h1>表单批量填充预演台</h1>
+        <p class="subtitle">共同字段赋值 · 覆盖 / 跳过 / 冲突预演 · 部分失败保留与重试 · 依赖待处理与选择暂存</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span class="health" id="healthDot"><i class="dot"></i><span id="healthText">连接中…</span></span>
+      <span class="port-tag" id="portTag"></span>
+      <button class="btn btn-ghost" id="resetBtn" data-testid="reset-demo">重置演示</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card stage-card" aria-label="表单批环节状态">
+      <div class="stage-main">
+        <div class="stage-title">
+          <h2>表单批环节</h2>
+          <span class="round-tag" id="roundTag">第 1 轮</span>
+          <span class="status-badge" id="stageStatus" data-testid="stage-status">加载中</span>
+        </div>
+        <ul class="pending-reasons" id="pendingReasons"></ul>
+      </div>
+      <div class="stage-actions">
+        <button class="btn btn-ghost" id="stashBtn" data-testid="stash-selection">暂存当前选择</button>
+        <button class="btn btn-primary" id="nextRoundBtn" data-testid="next-round">载入新一轮数据</button>
+      </div>
+    </section>
+
+    <section class="card stash-bar" id="stashBar" hidden data-testid="stash-bar" aria-label="已暂存选择">
+      <div class="stash-info">
+        <strong id="stashTitle">已暂存当前选择</strong>
+        <span id="stashDetail"></span>
+        <span class="stash-match" id="stashMatch"></span>
+      </div>
+      <div class="stash-actions">
+        <button class="btn btn-primary-sm" id="restoreStashBtn" data-testid="restore-stash">恢复选择与字段草稿</button>
+        <button class="btn btn-ghost-sm" id="discardStashBtn">丢弃暂存</button>
+      </div>
+    </section>
+
+    <div class="grid">
+      <div class="col-left">
+        <section class="card" aria-label="共同字段赋值">
+          <div class="card-head">
+            <h2>① 共同字段赋值</h2>
+            <p class="hint">勾选一个或多个共同字段并填写统一值；先预演，确认后才写入记录。</p>
+          </div>
+          <div class="fields-grid" id="fieldsGrid"></div>
+        </section>
+
+        <section class="card" aria-label="本轮业务记录">
+          <div class="card-head">
+            <h2>② 本轮业务记录</h2>
+            <div class="table-tools">
+              <label class="check-line"><input type="checkbox" id="selectAllRecords" checked> 全选</label>
+              <span class="count-tag" id="selectedCount">已选 0 条</span>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="record-table">
+              <thead>
+                <tr>
+                  <th class="col-check" aria-label="选择"></th>
+                  <th>业务编号</th>
+                  <th>客户</th>
+                  <th>共同字段现值</th>
+                  <th>依赖</th>
+                  <th class="col-op">操作</th>
+                </tr>
+              </thead>
+              <tbody id="recordTbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <div class="col-right">
+        <section class="card preview-card" aria-label="批量填充预演清单">
+          <div class="card-head">
+            <h2>③ 批量填充预演清单</h2>
+            <button class="btn btn-primary" id="previewBtn" data-testid="generate-preview">生成预演</button>
+          </div>
+          <div class="preview-summary" id="previewSummary" hidden>
+            <span class="sum-chip sum-overwrite">将覆盖 <b id="cntOverwrite" data-testid="count-overwrite">0</b></span>
+            <span class="sum-chip sum-skip">将跳过 <b id="cntSkip" data-testid="count-skip">0</b></span>
+            <span class="sum-chip sum-conflict">冲突 <b id="cntConflict" data-testid="count-conflict">0</b></span>
+            <span class="sum-chip sum-dependency">依赖未决 <b id="cntDependency" data-testid="count-dependency">0</b></span>
+          </div>
+          <div class="preview-list" id="previewList">
+            <p class="empty-hint" id="previewEmpty">设置共同字段与目标记录后点击“生成预演”。清单按记录展示将覆盖、将跳过、冲突及具体原因。</p>
+          </div>
+          <div class="preview-actions" id="previewActions" hidden>
+            <label class="check-line"><input type="checkbox" id="applySelectAll" checked> 全选待应用行</label>
+            <div class="action-buttons">
+              <button class="btn btn-warn" id="retryAllBtn" data-testid="retry-all-failed" hidden>重试全部失败 <span id="retryCount"></span></button>
+              <button class="btn btn-danger-ghost" id="cancelBatchBtn" data-testid="cancel-batch">取消批量操作</button>
+              <button class="btn btn-primary" id="applyBtn" data-testid="apply-selected">应用所选 <span id="applyCount"></span></button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card result-card" aria-label="应用结果">
+          <div class="card-head">
+            <h2>④ 完成项与失败项</h2>
+            <span class="hint" id="resultHint">尚未应用</span>
+          </div>
+          <div id="resultPanel">
+            <p class="empty-hint">应用后，成功 / 跳过的记录进入“完成项”；失败项保留在上方预演清单，可单条重试，成功后从清单移除。</p>
+          </div>
+        </section>
+
+        <section class="card fault-card" aria-label="故障演练">
+          <div class="card-head"><h2>故障演练 · 本地 Go 数据服务</h2></div>
+          <p class="hint">对指定业务编号注入写入故障，演练“部分应用失败 → 保留清单与成功项 → 只重试失败部分”。</p>
+          <div class="fault-row">
+            <select id="faultBizSelect" data-testid="fault-biz-select" aria-label="选择业务编号"></select>
+            <button class="btn btn-warn" id="armOnceBtn" data-testid="arm-fault-once">注入一次故障</button>
+            <button class="btn btn-ghost-sm" id="armPersistentBtn">持续故障</button>
+            <button class="btn btn-ghost-sm" id="clearFaultBtn">清除故障</button>
+          </div>
+          <ul class="fault-list" id="faultList"></ul>
+        </section>
+      </div>
+    </div>
+
+    <section class="card activity-card" aria-label="操作时间线">
+      <div class="card-head">
+        <h2>环节时间线</h2>
+        <button class="btn btn-ghost-sm" id="clearLogBtn">清空显示</button>
+      </div>
+      <ol class="activity-list" id="activityList"></ol>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
