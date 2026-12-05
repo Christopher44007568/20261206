@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>可撤销表单配置预览器</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>可撤销表单配置预览器</h1>
+    <div class="topbar-actions">
+      <button id="btn-undo" title="撤销一步配置修改">↩ 撤销</button>
+      <button id="btn-redo" title="重做一步配置修改">↪ 重做</button>
+      <button id="btn-save-version" class="primary">保存为版本</button>
+      <button id="btn-raw">编辑 JSON</button>
+      <input id="filter-input" type="search" placeholder="筛选字段（仅影响可见项）">
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel" id="editor-panel">
+      <h2>配置编辑</h2>
+      <div class="layout-controls">
+        <label>列数
+          <select id="layout-columns">
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+          </select>
+        </label>
+        <label>间距
+          <input id="layout-gap" type="number" min="0" max="48" value="12">
+        </label>
+        <label>标签位置
+          <select id="layout-label-align">
+            <option value="top">顶部</option>
+            <option value="left">左侧</option>
+          </select>
+        </label>
+      </div>
+      <div id="field-list"></div>
+      <button id="btn-add-field">＋ 添加字段</button>
+
+      <h3>验证规则</h3>
+      <div id="rule-list"></div>
+      <button id="btn-add-rule">＋ 添加跨字段规则</button>
+
+      <h3 class="pending-title">待处理区（失效规则）</h3>
+      <div id="pending-rules" class="pending-zone"></div>
+    </section>
+
+    <section class="panel" id="preview-panel">
+      <h2>实时预览 <span id="preview-status" class="status-ok"></span></h2>
+      <div id="preview-host" class="preview-host"></div>
+      <details id="boundary-box">
+        <summary>边界测试数据（来自 Go API）</summary>
+        <table id="boundary-table">
+          <thead>
+            <tr><th>字段</th><th>用例</th><th>值</th><th>预期</th><th>说明</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </details>
+    </section>
+
+    <section class="panel" id="version-panel">
+      <h2>历史版本</h2>
+      <div id="version-list"></div>
+    </section>
+  </main>
+
+  <dialog id="raw-dialog">
+    <h3>直接编辑配置 JSON</h3>
+    <p class="hint">非法 JSON 或非法配置不会破坏预览：预览将保留上一稳定版本。</p>
+    <textarea id="raw-editor" rows="18" spellcheck="false"></textarea>
+    <p id="raw-error" class="error"></p>
+    <div class="dialog-actions">
+      <button id="btn-raw-apply" class="primary">应用</button>
+      <button id="btn-raw-close">关闭</button>
+    </div>
+  </dialog>
+
+  <dialog id="diff-dialog">
+    <h3 id="diff-title">版本对比</h3>
+    <div id="diff-list"></div>
+    <div class="dialog-actions">
+      <button id="btn-diff-restore" class="primary">恢复此版本</button>
+      <button id="btn-diff-close">取消</button>
+    </div>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
