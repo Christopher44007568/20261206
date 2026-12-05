@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>审阅筛选 · 操作时间线</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>审阅筛选操作时间线</h1>
+    <div class="api-meta">
+      <span id="api-version" class="badge">API 版本：-</span>
+      <span id="doc-version" class="badge warn" hidden>文档版本：-</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="panel docs-panel">
+      <h2>文档（时间线隔离）</h2>
+      <ul id="doc-list" class="doc-list"></ul>
+      <button id="btn-bump" class="ghost" hidden>模拟后台推送新版本</button>
+    </aside>
+
+    <section class="panel work-panel">
+      <h2 id="doc-title">请选择文档</h2>
+
+      <div class="filter-form">
+        <label>状态
+          <select id="f-status" multiple size="3">
+            <option>待审阅</option>
+            <option>有异议</option>
+            <option>已通过</option>
+          </select>
+        </label>
+        <label>审阅人 <input id="f-reviewer" type="text" placeholder="如 王敏"></label>
+        <label>关键词 <input id="f-keyword" type="text" placeholder="标题关键词"></label>
+        <label>最低分 <input id="f-score" type="number" step="0.1" placeholder="如 70"></label>
+        <div class="filter-actions">
+          <button id="btn-run" class="primary" disabled>应用筛选（记录操作块）</button>
+          <button id="btn-reset" class="ghost" disabled>重置条件</button>
+        </div>
+      </div>
+
+      <div class="result-bar">
+        <span id="result-summary">尚未执行筛选</span>
+        <span id="result-hash" class="hash" hidden></span>
+        <button id="btn-save-task" class="ghost small" disabled>暂存任务（带身份可续作）</button>
+      </div>
+
+      <table class="items">
+        <thead><tr><th>选择</th><th>ID</th><th>标题</th><th>状态</th><th>审阅人</th><th>分数</th></tr></thead>
+        <tbody id="items-body"></tbody>
+      </table>
+    </section>
+
+    <aside class="panel timeline-panel">
+      <div class="timeline-head">
+        <h2>操作时间线</h2>
+        <button id="btn-clear" class="danger small" disabled>清空历史</button>
+      </div>
+      <p class="hint">连续修改在合并窗口内归并为一个操作块；回退恢复当时条件与结果。</p>
+      <ol id="timeline" class="timeline"></ol>
+
+      <h3>暂存任务</h3>
+      <ul id="task-list" class="task-list"></ul>
+    </aside>
+  </main>
+
+  <div id="modal" class="modal" hidden>
+    <div class="modal-box">
+      <p id="modal-text"></p>
+      <div class="modal-actions">
+        <button id="modal-ok" class="danger">确认</button>
+        <button id="modal-cancel" class="ghost">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+  <script src="/app.js"></script>
+</body>
+</html>
