@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light" />
+  <title>跨路由批量选择保持</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#/list" data-nav="list">
+        <span class="brand-mark" aria-hidden="true">选</span>
+        <span>
+          <strong>跨路由批量选择保持</strong>
+          <small>稳定 ID · 本地持久化 · 失效清单 · 差异溯源</small>
+        </span>
+      </a>
+      <nav class="main-nav" aria-label="主导航">
+        <a href="#/list" data-nav="list" data-testid="nav-list">列表</a>
+        <a href="#/batch" data-nav="batch" data-testid="nav-batch">批量任务</a>
+        <a href="#/compare" data-nav="compare" data-testid="nav-compare">结果对比</a>
+        <a href="#/invalid" data-nav="invalid" data-testid="nav-invalid">失效清单</a>
+      </nav>
+      <div class="header-status" aria-live="polite">
+        <span class="status-dot" data-testid="service-dot"></span>
+        <span data-testid="service-status">连接本地 Go 代理…</span>
+        <span class="selection-pill" data-testid="selection-count" aria-live="polite">已选 0 项</span>
+      </div>
+    </header>
+
+    <main id="view" class="view" tabindex="-1" data-testid="view">
+      <div class="loading-card">正在载入跨路由工作区…</div>
+    </main>
+
+    <footer class="batch-dock" data-testid="batch-dock" aria-label="批量选择操作栏">
+      <div class="dock-summary">
+        <strong data-testid="dock-selection-count">0</strong>
+        <span>个稳定记录 ID 已保存</span>
+        <span class="dock-progress" data-testid="batch-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <span class="dock-progress-bar" data-testid="batch-progress-bar"></span>
+        </span>
+        <small data-testid="batch-status">暂无批量任务</small>
+      </div>
+      <div class="dock-actions">
+        <label class="action-select">
+          <span>同类动作</span>
+          <select data-filter="batchAction" data-testid="batch-action">
+            <option value="mark-review">标记复核</option>
+            <option value="prioritize">提升优先级</option>
+            <option value="tag-cross-route">添加跨路由标签</option>
+          </select>
+        </label>
+        <button type="button" class="btn primary" data-action="run-batch" data-testid="run-batch">执行批量动作</button>
+        <button type="button" class="btn warning" data-action="cancel-batch" data-testid="cancel-batch" hidden>取消任务</button>
+        <button type="button" class="btn ghost" data-action="clear-selection" data-testid="clear-selection">清空选择</button>
+      </div>
+    </footer>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" data-testid="toast" hidden></div>
+  </div>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "name": "cross-route-batch-selection",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "跨路由批量选择保持：稳定 ID 选择、筛选与滚动恢复、途中删除失效清单、可取消批量任务、对象 upsert 与差异源对比，Go 固定字段代理",
+  "scripts": {
+    "start": "go run .",
+    "build:go": "go build ./...",
+    "test": "go test ./...",
+    "test:js": "node --test test/*.test.mjs",
+    "test:all": "go test ./... && node --test test/*.test.mjs",
+    "lint:go": "go vet ./...",
+    "check:js": "for f in web/js/*.js; do node --check \"$f\" || exit 1; done",
+    "smoke:e2e": "node scripts/browser-smoke.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
