@@ -1,0 +1,17 @@
+# Build artifacts
+/server
+/golden
+*.exe
+*.test
+
+# Local runtime / caches
+.gotmp/
+.tmp/
+node_modules/
+
+# Logs and local screenshots
+*.log
+
+# OS / editor
+.DS_Store
+*.swp

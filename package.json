@@ -1,0 +1,13 @@
+{
+  "name": "long-task-splitter",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Chunked time-sliced long-task splitter UI with a deterministic Go response service",
+  "scripts": {
+    "test": "node --test",
+    "golden": "go run ./cmd/golden",
+    "server": "go run ./cmd/server",
+    "smoke": "node scripts/browser-smoke.mjs"
+  }
+}

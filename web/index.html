@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <title>长任务拆分器 · 时间片分块计算台</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 6h10M4 12h16M4 18h7"/>
+          <circle cx="18" cy="6" r="2"/><circle cx="15" cy="18" r="2"/>
+        </svg>
+      </div>
+      <div>
+        <h1>长任务拆分器</h1>
+        <p>大批本地计算 · 时间片可中断循环 · 进度 / 暂停 / 继续 / 取消</p>
+      </div>
+    </div>
+    <div class="service-status" id="serviceStatus" data-state="checking" role="status">
+      <span class="dot" aria-hidden="true"></span>
+      <span id="serviceStatusText">Go 响应服务检测中…</span>
+      <code class="api-base" id="apiBaseText"></code>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section id="recoveryBanner" class="banner banner-recovery" hidden>
+      <div class="banner-body">
+        <strong>发现已保存的最后确认进度</strong>
+        <span id="recoveryText">恢复将使用新的运行身份，并先核对输入版本。</span>
+      </div>
+      <div class="banner-actions">
+        <button id="recoverBtn" class="btn btn-primary">以新身份恢复</button>
+        <button id="discardCheckpointBtn" class="btn btn-ghost">放弃检查点，新开批次</button>
+      </div>
+    </section>
+
+    <section id="conflictBanner" class="banner banner-conflict" hidden>
+      <div class="banner-body">
+        <strong>输入版本已变化，不能直接沿用旧进度</strong>
+        <span id="conflictText"></span>
+      </div>
+      <div class="banner-actions">
+        <button id="applyRevisionBtn" class="btn btn-primary">应用新版本并仅重算受影响项</button>
+        <button id="dismissConflictBtn" class="btn btn-ghost">稍后处理</button>
+      </div>
+    </section>
+
+    <section class="card control-card" aria-label="任务控制">
+      <div class="control-row">
+        <div class="batch-meta">
+          <span>批次 <code id="batchId">—</code></span>
+          <span>运行身份 <code id="runId">—</code></span>
+          <span>输入版本 <code id="inputVersion">v1</code></span>
+          <span>状态 <span id="phaseBadge" class="badge badge-idle">空闲</span></span>
+        </div>
+        <div class="buttons">
+          <button id="startBtn" class="btn btn-primary">开始处理</button>
+          <button id="pauseBtn" class="btn btn-warn" disabled>暂停</button>
+          <button id="resumeBtn" class="btn btn-primary" disabled>继续（新身份）</button>
+          <button id="cancelBtn" class="btn btn-danger" disabled>取消</button>
+          <button id="newBatchBtn" class="btn btn-ghost">新建批次</button>
+        </div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-head">
+          <span id="progressText">0 / 0 分片已确认</span>
+          <span id="progressPct">0%</span>
+        </div>
+        <div class="progress-track" id="progressBar" role="progressbar" aria-label="整体进度"
+             aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div class="progress-fill" id="progressFill" style="width:0%"></div>
+        </div>
+        <div class="stat-chips">
+          <span class="chip"><b id="statUnitsDone">0</b> 已完成单元</span>
+          <span class="chip"><b id="statChunksDone">0</b> 已确认分片</span>
+          <span class="chip chip-review"><b id="statReview">0</b> 待复核</span>
+          <span class="chip chip-fail"><b id="statFailed">0</b> 失败单元</span>
+          <span class="chip"><b id="sliceCount">0</b> 时间片</span>
+          <span class="chip chip-latency" id="latencyChip">主线程事件延迟 <b id="latencyValue">测量中</b></span>
+        </div>
+      </div>
+
+      <div class="slice-settings">
+        <label class="slider-label">时间片预算
+          <input id="sliceMsInput" type="range" min="4" max="48" step="4" value="16" aria-label="时间片预算毫秒">
+          <code id="sliceMsValue">16ms</code>
+        </label>
+        <label>计算强度
+          <select id="workRoundsSelect" aria-label="计算强度">
+            <option value="256">轻量</option>
+            <option value="1024" selected>标准</option>
+            <option value="4096">较重</option>
+          </select>
+        </label>
+        <span class="hint">计算运行在 Web Worker 的时间片中；滚动与输入事件由主线程即时响应。</span>
+      </div>
+    </section>
+
+    <div class="grid-two">
+      <section class="card list-card" aria-labelledby="todoTitle">
+        <header class="card-head">
+          <h2 id="todoTitle">① 待处理清单</h2>
+          <div class="list-tools">
+            <input id="todoSearch" type="search" placeholder="筛选任务（滚动不卡顿）" aria-label="筛选待处理清单">
+            <span class="count-pill" id="todoCount">0</span>
+          </div>
+        </header>
+        <div class="list-scroll" id="todoList" role="list" aria-live="off"></div>
+      </section>
+
+      <section class="card list-card review-card" aria-labelledby="reviewTitle">
+        <header class="card-head">
+          <h2 id="reviewTitle">② 复核 / 重试清单</h2>
+          <div class="list-tools">
+            <button id="retryAllBtn" class="btn btn-small btn-primary">全部重试</button>
+            <span class="count-pill count-pill-warn" id="reviewCount">0</span>
+          </div>
+        </header>
+        <div class="list-scroll" id="reviewList" role="list">
+          <div class="empty-hint" id="reviewEmpty">
+            没有待复核项。确定性瞬时失败或版本冲突的任务会进入这里；每个重试携带稳定幂等键，重复点击不会重复生效。
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="grid-two">
+      <section class="card" aria-labelledby="revisionTitle">
+        <header class="card-head"><h2 id="revisionTitle">输入修订与增量重算</h2></header>
+        <p class="card-desc">并发修改输入后提交新版本：拆分器通过内容指纹只使真正受影响的单元失效，未受影响的已确认分片直接复用。</p>
+        <div class="editor-row">
+          <label>追加权重 <input id="addWeight" type="number" value="120" min="1" max="5000"></label>
+          <button id="addUnitBtn" class="btn btn-small">追加任务（版本+1）</button>
+          <button id="bumpWeightBtn" class="btn btn-small">首条任务权重 ×2（版本+1）</button>
+          <button id="resetInputBtn" class="btn btn-small btn-ghost">恢复默认输入</button>
+        </div>
+        <div class="revision-log" id="revisionLog" aria-live="polite"></div>
+      </section>
+
+      <section class="card" aria-labelledby="parityTitle">
+        <header class="card-head">
+          <h2 id="parityTitle">Go 固定用例比对</h2>
+          <span class="count-pill" id="parityStatus">未比对</span>
+        </header>
+        <p class="card-desc">Go 响应服务对固定用例每次返回相同结果；页面用同一套 FNV/分块算法在浏览器重算并逐分片比对，差异可直接定位到分片。</p>
+        <div class="parity-controls">
+          <select id="fixtureSelect" aria-label="选择固定用例"></select>
+          <button id="runParityBtn" class="btn btn-small btn-primary">运行比对</button>
+          <button id="checkDefaultInputBtn" class="btn btn-small btn-ghost">核对默认输入指纹</button>
+        </div>
+        <div class="parity-result" id="parityResult">选择固定用例后点击“运行比对”。</div>
+      </section>
+    </div>
+
+    <section class="card summary-card" aria-labelledby="summaryTitle">
+      <header class="card-head">
+        <h2 id="summaryTitle">当前批次完成汇总</h2>
+        <span class="hint" id="summaryScope">只统计当前批次；重复完成事件按幂等键去重</span>
+      </header>
+      <div class="summary-grid" id="summaryGrid"></div>
+      <pre class="summary-json" id="summaryJson" aria-label="汇总 JSON"></pre>
+    </section>
+
+    <footer class="footer">
+      <span>长任务拆分器 · Go 服务默认 <code>127.0.0.1:18013</code> · <code>npm test</code>（Node 13 项）· <code>go test ./...</code>（含 -race）· <code>npm run smoke</code>（Playwright）</span>
+    </footer>
+  </main>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

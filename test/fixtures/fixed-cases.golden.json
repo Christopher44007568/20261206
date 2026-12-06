@@ -1,0 +1,1989 @@
+{
+  "algo": "LTS1",
+  "cases": [
+    {
+      "id": "alpha",
+      "title": "小型固定用例：跨块余数与一次瞬时失败",
+      "chunkWeight": 4,
+      "workRounds": 64,
+      "input": {
+        "version": 1,
+        "caseId": "alpha",
+        "units": [
+          {
+            "id": "u-001",
+            "title": "年度报表拆分",
+            "weight": 10
+          },
+          {
+            "id": "u-002",
+            "title": "索引重建",
+            "weight": 4
+          },
+          {
+            "id": "u-003",
+            "title": "图片批次转码",
+            "weight": 7
+          },
+          {
+            "id": "u-flaky",
+            "title": "导出任务（首次失败演示）",
+            "weight": 5,
+            "fault": "transient-once"
+          }
+        ]
+      },
+      "inputFingerprint": "81ad87cf",
+      "chunks": [
+        {
+          "id": "u-001#c0",
+          "unitId": "u-001",
+          "index": 0,
+          "count": 3,
+          "span": 4,
+          "digest": "8e05ecb2"
+        },
+        {
+          "id": "u-001#c1",
+          "unitId": "u-001",
+          "index": 1,
+          "count": 3,
+          "span": 4,
+          "digest": "6936f0a7"
+        },
+        {
+          "id": "u-001#c2",
+          "unitId": "u-001",
+          "index": 2,
+          "count": 3,
+          "span": 2,
+          "digest": "56097216"
+        },
+        {
+          "id": "u-002#c0",
+          "unitId": "u-002",
+          "index": 0,
+          "count": 1,
+          "span": 4,
+          "digest": "9028dbe7"
+        },
+        {
+          "id": "u-003#c0",
+          "unitId": "u-003",
+          "index": 0,
+          "count": 2,
+          "span": 4,
+          "digest": "7b657b87"
+        },
+        {
+          "id": "u-003#c1",
+          "unitId": "u-003",
+          "index": 1,
+          "count": 2,
+          "span": 3,
+          "digest": "82de1395"
+        },
+        {
+          "id": "u-flaky#c0",
+          "unitId": "u-flaky",
+          "index": 0,
+          "count": 2,
+          "span": 4,
+          "digest": "f68377d7"
+        },
+        {
+          "id": "u-flaky#c1",
+          "unitId": "u-flaky",
+          "index": 1,
+          "count": 2,
+          "span": 1,
+          "digest": "64427cfb"
+        }
+      ]
+    },
+    {
+      "id": "beta",
+      "title": "中型固定用例：12 条记录、24 权重块",
+      "chunkWeight": 24,
+      "workRounds": 128,
+      "input": {
+        "version": 2,
+        "caseId": "beta",
+        "units": [
+          {
+            "id": "b-01",
+            "title": "客户档案",
+            "weight": 48
+          },
+          {
+            "id": "b-02",
+            "title": "订单明细",
+            "weight": 96
+          },
+          {
+            "id": "b-03",
+            "title": "库存快照",
+            "weight": 23
+          },
+          {
+            "id": "b-04",
+            "title": "物流轨迹",
+            "weight": 120
+          },
+          {
+            "id": "b-05",
+            "title": "账单汇总",
+            "weight": 77
+          },
+          {
+            "id": "b-06",
+            "title": "评论清洗",
+            "weight": 31
+          },
+          {
+            "id": "b-07",
+            "title": "搜索索引",
+            "weight": 144
+          },
+          {
+            "id": "b-08",
+            "title": "标签计算",
+            "weight": 52
+          },
+          {
+            "id": "b-09",
+            "title": "通知投递",
+            "weight": 18
+          },
+          {
+            "id": "b-10",
+            "title": "风控评分",
+            "weight": 200
+          },
+          {
+            "id": "b-11",
+            "title": "日志归档",
+            "weight": 64
+          },
+          {
+            "id": "b-12",
+            "title": "对账文件",
+            "weight": 11
+          }
+        ]
+      },
+      "inputFingerprint": "395b87d3",
+      "chunks": [
+        {
+          "id": "b-01#c0",
+          "unitId": "b-01",
+          "index": 0,
+          "count": 2,
+          "span": 24,
+          "digest": "3a75659e"
+        },
+        {
+          "id": "b-01#c1",
+          "unitId": "b-01",
+          "index": 1,
+          "count": 2,
+          "span": 24,
+          "digest": "7071c963"
+        },
+        {
+          "id": "b-02#c0",
+          "unitId": "b-02",
+          "index": 0,
+          "count": 4,
+          "span": 24,
+          "digest": "2eef7f57"
+        },
+        {
+          "id": "b-02#c1",
+          "unitId": "b-02",
+          "index": 1,
+          "count": 4,
+          "span": 24,
+          "digest": "7d12c54a"
+        },
+        {
+          "id": "b-02#c2",
+          "unitId": "b-02",
+          "index": 2,
+          "count": 4,
+          "span": 24,
+          "digest": "e59dcb05"
+        },
+        {
+          "id": "b-02#c3",
+          "unitId": "b-02",
+          "index": 3,
+          "count": 4,
+          "span": 24,
+          "digest": "e33621c0"
+        },
+        {
+          "id": "b-03#c0",
+          "unitId": "b-03",
+          "index": 0,
+          "count": 1,
+          "span": 23,
+          "digest": "522e7350"
+        },
+        {
+          "id": "b-04#c0",
+          "unitId": "b-04",
+          "index": 0,
+          "count": 5,
+          "span": 24,
+          "digest": "5bae9206"
+        },
+        {
+          "id": "b-04#c1",
+          "unitId": "b-04",
+          "index": 1,
+          "count": 5,
+          "span": 24,
+          "digest": "291ede2b"
+        },
+        {
+          "id": "b-04#c2",
+          "unitId": "b-04",
+          "index": 2,
+          "count": 5,
+          "span": 24,
+          "digest": "d3086fdc"
+        },
+        {
+          "id": "b-04#c3",
+          "unitId": "b-04",
+          "index": 3,
+          "count": 5,
+          "span": 24,
+          "digest": "be707909"
+        },
+        {
+          "id": "b-04#c4",
+          "unitId": "b-04",
+          "index": 4,
+          "count": 5,
+          "span": 24,
+          "digest": "650ea88a"
+        },
+        {
+          "id": "b-05#c0",
+          "unitId": "b-05",
+          "index": 0,
+          "count": 4,
+          "span": 24,
+          "digest": "d82ee848"
+        },
+        {
+          "id": "b-05#c1",
+          "unitId": "b-05",
+          "index": 1,
+          "count": 4,
+          "span": 24,
+          "digest": "959c35b5"
+        },
+        {
+          "id": "b-05#c2",
+          "unitId": "b-05",
+          "index": 2,
+          "count": 4,
+          "span": 24,
+          "digest": "a3c1be22"
+        },
+        {
+          "id": "b-05#c3",
+          "unitId": "b-05",
+          "index": 3,
+          "count": 4,
+          "span": 5,
+          "digest": "654557ee"
+        },
+        {
+          "id": "b-06#c0",
+          "unitId": "b-06",
+          "index": 0,
+          "count": 2,
+          "span": 24,
+          "digest": "140226d1"
+        },
+        {
+          "id": "b-06#c1",
+          "unitId": "b-06",
+          "index": 1,
+          "count": 2,
+          "span": 7,
+          "digest": "4ad775ed"
+        },
+        {
+          "id": "b-07#c0",
+          "unitId": "b-07",
+          "index": 0,
+          "count": 6,
+          "span": 24,
+          "digest": "aa87b2ec"
+        },
+        {
+          "id": "b-07#c1",
+          "unitId": "b-07",
+          "index": 1,
+          "count": 6,
+          "span": 24,
+          "digest": "ca9e8fb9"
+        },
+        {
+          "id": "b-07#c2",
+          "unitId": "b-07",
+          "index": 2,
+          "count": 6,
+          "span": 24,
+          "digest": "0c93b7a6"
+        },
+        {
+          "id": "b-07#c3",
+          "unitId": "b-07",
+          "index": 3,
+          "count": 6,
+          "span": 24,
+          "digest": "f92aa55b"
+        },
+        {
+          "id": "b-07#c4",
+          "unitId": "b-07",
+          "index": 4,
+          "count": 6,
+          "span": 24,
+          "digest": "5dd277f0"
+        },
+        {
+          "id": "b-07#c5",
+          "unitId": "b-07",
+          "index": 5,
+          "count": 6,
+          "span": 24,
+          "digest": "29755f05"
+        },
+        {
+          "id": "b-08#c0",
+          "unitId": "b-08",
+          "index": 0,
+          "count": 3,
+          "span": 24,
+          "digest": "03a8c114"
+        },
+        {
+          "id": "b-08#c1",
+          "unitId": "b-08",
+          "index": 1,
+          "count": 3,
+          "span": 24,
+          "digest": "d371b611"
+        },
+        {
+          "id": "b-08#c2",
+          "unitId": "b-08",
+          "index": 2,
+          "count": 3,
+          "span": 4,
+          "digest": "bc5555ce"
+        },
+        {
+          "id": "b-09#c0",
+          "unitId": "b-09",
+          "index": 0,
+          "count": 1,
+          "span": 18,
+          "digest": "a052aaa4"
+        },
+        {
+          "id": "b-10#c0",
+          "unitId": "b-10",
+          "index": 0,
+          "count": 9,
+          "span": 24,
+          "digest": "d610751d"
+        },
+        {
+          "id": "b-10#c1",
+          "unitId": "b-10",
+          "index": 1,
+          "count": 9,
+          "span": 24,
+          "digest": "63671c88"
+        },
+        {
+          "id": "b-10#c2",
+          "unitId": "b-10",
+          "index": 2,
+          "count": 9,
+          "span": 24,
+          "digest": "c5a540df"
+        },
+        {
+          "id": "b-10#c3",
+          "unitId": "b-10",
+          "index": 3,
+          "count": 9,
+          "span": 24,
+          "digest": "9dcfa53a"
+        },
+        {
+          "id": "b-10#c4",
+          "unitId": "b-10",
+          "index": 4,
+          "count": 9,
+          "span": 24,
+          "digest": "f11fb8c9"
+        },
+        {
+          "id": "b-10#c5",
+          "unitId": "b-10",
+          "index": 5,
+          "count": 9,
+          "span": 24,
+          "digest": "2e980ab4"
+        },
+        {
+          "id": "b-10#c6",
+          "unitId": "b-10",
+          "index": 6,
+          "count": 9,
+          "span": 24,
+          "digest": "d2fec2db"
+        },
+        {
+          "id": "b-10#c7",
+          "unitId": "b-10",
+          "index": 7,
+          "count": 9,
+          "span": 24,
+          "digest": "27d5e216"
+        },
+        {
+          "id": "b-10#c8",
+          "unitId": "b-10",
+          "index": 8,
+          "count": 9,
+          "span": 8,
+          "digest": "f50d12cf"
+        },
+        {
+          "id": "b-11#c0",
+          "unitId": "b-11",
+          "index": 0,
+          "count": 3,
+          "span": 24,
+          "digest": "9c1ef4f6"
+        },
+        {
+          "id": "b-11#c1",
+          "unitId": "b-11",
+          "index": 1,
+          "count": 3,
+          "span": 24,
+          "digest": "47188f63"
+        },
+        {
+          "id": "b-11#c2",
+          "unitId": "b-11",
+          "index": 2,
+          "count": 3,
+          "span": 16,
+          "digest": "90a40d9d"
+        },
+        {
+          "id": "b-12#c0",
+          "unitId": "b-12",
+          "index": 0,
+          "count": 1,
+          "span": 11,
+          "digest": "162d8d63"
+        }
+      ]
+    },
+    {
+      "id": "gamma",
+      "title": "大型固定用例：40 条长任务、60 权重块",
+      "chunkWeight": 60,
+      "workRounds": 256,
+      "input": {
+        "version": 1,
+        "caseId": "gamma",
+        "units": [
+          {
+            "id": "g-001",
+            "title": "长任务 #1",
+            "weight": 117
+          },
+          {
+            "id": "g-002",
+            "title": "长任务 #2",
+            "weight": 174
+          },
+          {
+            "id": "g-003",
+            "title": "长任务 #3",
+            "weight": 231
+          },
+          {
+            "id": "g-004",
+            "title": "长任务 #4",
+            "weight": 235
+          },
+          {
+            "id": "g-005",
+            "title": "长任务 #5",
+            "weight": 292
+          },
+          {
+            "id": "g-006",
+            "title": "长任务 #6",
+            "weight": 349
+          },
+          {
+            "id": "g-007",
+            "title": "长任务 #7",
+            "weight": 73
+          },
+          {
+            "id": "g-008",
+            "title": "长任务 #8",
+            "weight": 130
+          },
+          {
+            "id": "g-009",
+            "title": "长任务 #9",
+            "weight": 187
+          },
+          {
+            "id": "g-010",
+            "title": "长任务 #10",
+            "weight": 191
+          },
+          {
+            "id": "g-011",
+            "title": "长任务 #11",
+            "weight": 248
+          },
+          {
+            "id": "g-012",
+            "title": "长任务 #12",
+            "weight": 305
+          },
+          {
+            "id": "g-013",
+            "title": "长任务 #13",
+            "weight": 309,
+            "fault": "transient-once"
+          },
+          {
+            "id": "g-014",
+            "title": "长任务 #14",
+            "weight": 86
+          },
+          {
+            "id": "g-015",
+            "title": "长任务 #15",
+            "weight": 143
+          },
+          {
+            "id": "g-016",
+            "title": "长任务 #16",
+            "weight": 147
+          },
+          {
+            "id": "g-017",
+            "title": "长任务 #17",
+            "weight": 204
+          },
+          {
+            "id": "g-018",
+            "title": "长任务 #18",
+            "weight": 261
+          },
+          {
+            "id": "g-019",
+            "title": "长任务 #19",
+            "weight": 265
+          },
+          {
+            "id": "g-020",
+            "title": "长任务 #20",
+            "weight": 322
+          },
+          {
+            "id": "g-021",
+            "title": "长任务 #21",
+            "weight": 99
+          },
+          {
+            "id": "g-022",
+            "title": "长任务 #22",
+            "weight": 103
+          },
+          {
+            "id": "g-023",
+            "title": "长任务 #23",
+            "weight": 160
+          },
+          {
+            "id": "g-024",
+            "title": "长任务 #24",
+            "weight": 217
+          },
+          {
+            "id": "g-025",
+            "title": "长任务 #25",
+            "weight": 221
+          },
+          {
+            "id": "g-026",
+            "title": "长任务 #26",
+            "weight": 278
+          },
+          {
+            "id": "g-027",
+            "title": "长任务 #27",
+            "weight": 335,
+            "fault": "transient-once"
+          },
+          {
+            "id": "g-028",
+            "title": "长任务 #28",
+            "weight": 112
+          },
+          {
+            "id": "g-029",
+            "title": "长任务 #29",
+            "weight": 116
+          },
+          {
+            "id": "g-030",
+            "title": "长任务 #30",
+            "weight": 173
+          },
+          {
+            "id": "g-031",
+            "title": "长任务 #31",
+            "weight": 230
+          },
+          {
+            "id": "g-032",
+            "title": "长任务 #32",
+            "weight": 234
+          },
+          {
+            "id": "g-033",
+            "title": "长任务 #33",
+            "weight": 291
+          },
+          {
+            "id": "g-034",
+            "title": "长任务 #34",
+            "weight": 348
+          },
+          {
+            "id": "g-035",
+            "title": "长任务 #35",
+            "weight": 72
+          },
+          {
+            "id": "g-036",
+            "title": "长任务 #36",
+            "weight": 129
+          },
+          {
+            "id": "g-037",
+            "title": "长任务 #37",
+            "weight": 186
+          },
+          {
+            "id": "g-038",
+            "title": "长任务 #38",
+            "weight": 190
+          },
+          {
+            "id": "g-039",
+            "title": "长任务 #39",
+            "weight": 247
+          },
+          {
+            "id": "g-040",
+            "title": "长任务 #40",
+            "weight": 304
+          }
+        ]
+      },
+      "inputFingerprint": "1a9eaa21",
+      "chunks": [
+        {
+          "id": "g-001#c0",
+          "unitId": "g-001",
+          "index": 0,
+          "count": 2,
+          "span": 60,
+          "digest": "51f04427"
+        },
+        {
+          "id": "g-001#c1",
+          "unitId": "g-001",
+          "index": 1,
+          "count": 2,
+          "span": 57,
+          "digest": "28ed12a4"
+        },
+        {
+          "id": "g-002#c0",
+          "unitId": "g-002",
+          "index": 0,
+          "count": 3,
+          "span": 60,
+          "digest": "86e8ff5f"
+        },
+        {
+          "id": "g-002#c1",
+          "unitId": "g-002",
+          "index": 1,
+          "count": 3,
+          "span": 60,
+          "digest": "fe42f046"
+        },
+        {
+          "id": "g-002#c2",
+          "unitId": "g-002",
+          "index": 2,
+          "count": 3,
+          "span": 54,
+          "digest": "5d398c2a"
+        },
+        {
+          "id": "g-003#c0",
+          "unitId": "g-003",
+          "index": 0,
+          "count": 4,
+          "span": 60,
+          "digest": "dc408c13"
+        },
+        {
+          "id": "g-003#c1",
+          "unitId": "g-003",
+          "index": 1,
+          "count": 4,
+          "span": 60,
+          "digest": "04a0ff4a"
+        },
+        {
+          "id": "g-003#c2",
+          "unitId": "g-003",
+          "index": 2,
+          "count": 4,
+          "span": 60,
+          "digest": "43f7e921"
+        },
+        {
+          "id": "g-003#c3",
+          "unitId": "g-003",
+          "index": 3,
+          "count": 4,
+          "span": 51,
+          "digest": "48523fac"
+        },
+        {
+          "id": "g-004#c0",
+          "unitId": "g-004",
+          "index": 0,
+          "count": 4,
+          "span": 60,
+          "digest": "c3d292f8"
+        },
+        {
+          "id": "g-004#c1",
+          "unitId": "g-004",
+          "index": 1,
+          "count": 4,
+          "span": 60,
+          "digest": "4f9fe7b1"
+        },
+        {
+          "id": "g-004#c2",
+          "unitId": "g-004",
+          "index": 2,
+          "count": 4,
+          "span": 60,
+          "digest": "b5704542"
+        },
+        {
+          "id": "g-004#c3",
+          "unitId": "g-004",
+          "index": 3,
+          "count": 4,
+          "span": 55,
+          "digest": "fbf900cb"
+        },
+        {
+          "id": "g-005#c0",
+          "unitId": "g-005",
+          "index": 0,
+          "count": 5,
+          "span": 60,
+          "digest": "296ad45e"
+        },
+        {
+          "id": "g-005#c1",
+          "unitId": "g-005",
+          "index": 1,
+          "count": 5,
+          "span": 60,
+          "digest": "f3571087"
+        },
+        {
+          "id": "g-005#c2",
+          "unitId": "g-005",
+          "index": 2,
+          "count": 5,
+          "span": 60,
+          "digest": "6b226b14"
+        },
+        {
+          "id": "g-005#c3",
+          "unitId": "g-005",
+          "index": 3,
+          "count": 5,
+          "span": 60,
+          "digest": "a488e3ad"
+        },
+        {
+          "id": "g-005#c4",
+          "unitId": "g-005",
+          "index": 4,
+          "count": 5,
+          "span": 52,
+          "digest": "6141f0bb"
+        },
+        {
+          "id": "g-006#c0",
+          "unitId": "g-006",
+          "index": 0,
+          "count": 6,
+          "span": 60,
+          "digest": "03a662d0"
+        },
+        {
+          "id": "g-006#c1",
+          "unitId": "g-006",
+          "index": 1,
+          "count": 6,
+          "span": 60,
+          "digest": "31f83aa9"
+        },
+        {
+          "id": "g-006#c2",
+          "unitId": "g-006",
+          "index": 2,
+          "count": 6,
+          "span": 60,
+          "digest": "50c6663a"
+        },
+        {
+          "id": "g-006#c3",
+          "unitId": "g-006",
+          "index": 3,
+          "count": 6,
+          "span": 60,
+          "digest": "f5c4f4db"
+        },
+        {
+          "id": "g-006#c4",
+          "unitId": "g-006",
+          "index": 4,
+          "count": 6,
+          "span": 60,
+          "digest": "1b32e0a4"
+        },
+        {
+          "id": "g-006#c5",
+          "unitId": "g-006",
+          "index": 5,
+          "count": 6,
+          "span": 49,
+          "digest": "e26ba450"
+        },
+        {
+          "id": "g-007#c0",
+          "unitId": "g-007",
+          "index": 0,
+          "count": 2,
+          "span": 60,
+          "digest": "bdb1ea01"
+        },
+        {
+          "id": "g-007#c1",
+          "unitId": "g-007",
+          "index": 1,
+          "count": 2,
+          "span": 13,
+          "digest": "7da28dde"
+        },
+        {
+          "id": "g-008#c0",
+          "unitId": "g-008",
+          "index": 0,
+          "count": 3,
+          "span": 60,
+          "digest": "d30863f5"
+        },
+        {
+          "id": "g-008#c1",
+          "unitId": "g-008",
+          "index": 1,
+          "count": 3,
+          "span": 60,
+          "digest": "5f1182ec"
+        },
+        {
+          "id": "g-008#c2",
+          "unitId": "g-008",
+          "index": 2,
+          "count": 3,
+          "span": 10,
+          "digest": "94265738"
+        },
+        {
+          "id": "g-009#c0",
+          "unitId": "g-009",
+          "index": 0,
+          "count": 4,
+          "span": 60,
+          "digest": "7fcc4159"
+        },
+        {
+          "id": "g-009#c1",
+          "unitId": "g-009",
+          "index": 1,
+          "count": 4,
+          "span": 60,
+          "digest": "65f040a8"
+        },
+        {
+          "id": "g-009#c2",
+          "unitId": "g-009",
+          "index": 2,
+          "count": 4,
+          "span": 60,
+          "digest": "14b0941b"
+        },
+        {
+          "id": "g-009#c3",
+          "unitId": "g-009",
+          "index": 3,
+          "count": 4,
+          "span": 7,
+          "digest": "a7cc5855"
+        },
+        {
+          "id": "g-010#c0",
+          "unitId": "g-010",
+          "index": 0,
+          "count": 4,
+          "span": 60,
+          "digest": "69fce417"
+        },
+        {
+          "id": "g-010#c1",
+          "unitId": "g-010",
+          "index": 1,
+          "count": 4,
+          "span": 60,
+          "digest": "df846d26"
+        },
+        {
+          "id": "g-010#c2",
+          "unitId": "g-010",
+          "index": 2,
+          "count": 4,
+          "span": 60,
+          "digest": "079bd965"
+        },
+        {
+          "id": "g-010#c3",
+          "unitId": "g-010",
+          "index": 3,
+          "count": 4,
+          "span": 11,
+          "digest": "bb1f331c"
+        },
+        {
+          "id": "g-011#c0",
+          "unitId": "g-011",
+          "index": 0,
+          "count": 5,
+          "span": 60,
+          "digest": "bc8046b5"
+        },
+        {
+          "id": "g-011#c1",
+          "unitId": "g-011",
+          "index": 1,
+          "count": 5,
+          "span": 60,
+          "digest": "5dd0288c"
+        },
+        {
+          "id": "g-011#c2",
+          "unitId": "g-011",
+          "index": 2,
+          "count": 5,
+          "span": 60,
+          "digest": "19c5c0bf"
+        },
+        {
+          "id": "g-011#c3",
+          "unitId": "g-011",
+          "index": 3,
+          "count": 5,
+          "span": 60,
+          "digest": "a5c3e52e"
+        },
+        {
+          "id": "g-011#c4",
+          "unitId": "g-011",
+          "index": 4,
+          "count": 5,
+          "span": 8,
+          "digest": "75cd699d"
+        },
+        {
+          "id": "g-012#c0",
+          "unitId": "g-012",
+          "index": 0,
+          "count": 6,
+          "span": 60,
+          "digest": "e5ea7bd7"
+        },
+        {
+          "id": "g-012#c1",
+          "unitId": "g-012",
+          "index": 1,
+          "count": 6,
+          "span": 60,
+          "digest": "30f278ce"
+        },
+        {
+          "id": "g-012#c2",
+          "unitId": "g-012",
+          "index": 2,
+          "count": 6,
+          "span": 60,
+          "digest": "064b6155"
+        },
+        {
+          "id": "g-012#c3",
+          "unitId": "g-012",
+          "index": 3,
+          "count": 6,
+          "span": 60,
+          "digest": "85a9b3ac"
+        },
+        {
+          "id": "g-012#c4",
+          "unitId": "g-012",
+          "index": 4,
+          "count": 6,
+          "span": 60,
+          "digest": "74c9cc63"
+        },
+        {
+          "id": "g-012#c5",
+          "unitId": "g-012",
+          "index": 5,
+          "count": 6,
+          "span": 5,
+          "digest": "189541d3"
+        },
+        {
+          "id": "g-013#c0",
+          "unitId": "g-013",
+          "index": 0,
+          "count": 6,
+          "span": 60,
+          "digest": "3a0ddb1a"
+        },
+        {
+          "id": "g-013#c1",
+          "unitId": "g-013",
+          "index": 1,
+          "count": 6,
+          "span": 60,
+          "digest": "7df3a2f3"
+        },
+        {
+          "id": "g-013#c2",
+          "unitId": "g-013",
+          "index": 2,
+          "count": 6,
+          "span": 60,
+          "digest": "16f94858"
+        },
+        {
+          "id": "g-013#c3",
+          "unitId": "g-013",
+          "index": 3,
+          "count": 6,
+          "span": 60,
+          "digest": "98be22b1"
+        },
+        {
+          "id": "g-013#c4",
+          "unitId": "g-013",
+          "index": 4,
+          "count": 6,
+          "span": 60,
+          "digest": "fc58fbce"
+        },
+        {
+          "id": "g-013#c5",
+          "unitId": "g-013",
+          "index": 5,
+          "count": 6,
+          "span": 9,
+          "digest": "de5606f8"
+        },
+        {
+          "id": "g-014#c0",
+          "unitId": "g-014",
+          "index": 0,
+          "count": 2,
+          "span": 60,
+          "digest": "ab9a9dd5"
+        },
+        {
+          "id": "g-014#c1",
+          "unitId": "g-014",
+          "index": 1,
+          "count": 2,
+          "span": 26,
+          "digest": "3bd25d82"
+        },
+        {
+          "id": "g-015#c0",
+          "unitId": "g-015",
+          "index": 0,
+          "count": 3,
+          "span": 60,
+          "digest": "01fc0a63"
+        },
+        {
+          "id": "g-015#c1",
+          "unitId": "g-015",
+          "index": 1,
+          "count": 3,
+          "span": 60,
+          "digest": "b25a4fc2"
+        },
+        {
+          "id": "g-015#c2",
+          "unitId": "g-015",
+          "index": 2,
+          "count": 3,
+          "span": 23,
+          "digest": "dd63f110"
+        },
+        {
+          "id": "g-016#c0",
+          "unitId": "g-016",
+          "index": 0,
+          "count": 3,
+          "span": 60,
+          "digest": "174ff9bc"
+        },
+        {
+          "id": "g-016#c1",
+          "unitId": "g-016",
+          "index": 1,
+          "count": 3,
+          "span": 60,
+          "digest": "28b2f055"
+        },
+        {
+          "id": "g-016#c2",
+          "unitId": "g-016",
+          "index": 2,
+          "count": 3,
+          "span": 27,
+          "digest": "aa85040f"
+        },
+        {
+          "id": "g-017#c0",
+          "unitId": "g-017",
+          "index": 0,
+          "count": 4,
+          "span": 60,
+          "digest": "ccb5e034"
+        },
+        {
+          "id": "g-017#c1",
+          "unitId": "g-017",
+          "index": 1,
+          "count": 4,
+          "span": 60,
+          "digest": "ea24e795"
+        },
+        {
+          "id": "g-017#c2",
+          "unitId": "g-017",
+          "index": 2,
+          "count": 4,
+          "span": 60,
+          "digest": "2217aae6"
+        },
+        {
+          "id": "g-017#c3",
+          "unitId": "g-017",
+          "index": 3,
+          "count": 4,
+          "span": 24,
+          "digest": "8b4458e7"
+        },
+        {
+          "id": "g-018#c0",
+          "unitId": "g-018",
+          "index": 0,
+          "count": 5,
+          "span": 60,
+          "digest": "ef825ab8"
+        },
+        {
+          "id": "g-018#c1",
+          "unitId": "g-018",
+          "index": 1,
+          "count": 5,
+          "span": 60,
+          "digest": "530696c1"
+        },
+        {
+          "id": "g-018#c2",
+          "unitId": "g-018",
+          "index": 2,
+          "count": 5,
+          "span": 60,
+          "digest": "c55f4f1a"
+        },
+        {
+          "id": "g-018#c3",
+          "unitId": "g-018",
+          "index": 3,
+          "count": 5,
+          "span": 60,
+          "digest": "5d40d05b"
+        },
+        {
+          "id": "g-018#c4",
+          "unitId": "g-018",
+          "index": 4,
+          "count": 5,
+          "span": 21,
+          "digest": "83947fd7"
+        },
+        {
+          "id": "g-019#c0",
+          "unitId": "g-019",
+          "index": 0,
+          "count": 5,
+          "span": 60,
+          "digest": "326f906d"
+        },
+        {
+          "id": "g-019#c1",
+          "unitId": "g-019",
+          "index": 1,
+          "count": 5,
+          "span": 60,
+          "digest": "1372eeb4"
+        },
+        {
+          "id": "g-019#c2",
+          "unitId": "g-019",
+          "index": 2,
+          "count": 5,
+          "span": 60,
+          "digest": "cd6af737"
+        },
+        {
+          "id": "g-019#c3",
+          "unitId": "g-019",
+          "index": 3,
+          "count": 5,
+          "span": 60,
+          "digest": "555cc986"
+        },
+        {
+          "id": "g-019#c4",
+          "unitId": "g-019",
+          "index": 4,
+          "count": 5,
+          "span": 25,
+          "digest": "87e3b192"
+        },
+        {
+          "id": "g-020#c0",
+          "unitId": "g-020",
+          "index": 0,
+          "count": 6,
+          "span": 60,
+          "digest": "06fa85a0"
+        },
+        {
+          "id": "g-020#c1",
+          "unitId": "g-020",
+          "index": 1,
+          "count": 6,
+          "span": 60,
+          "digest": "1e97e549"
+        },
+        {
+          "id": "g-020#c2",
+          "unitId": "g-020",
+          "index": 2,
+          "count": 6,
+          "span": 60,
+          "digest": "d1271e42"
+        },
+        {
+          "id": "g-020#c3",
+          "unitId": "g-020",
+          "index": 3,
+          "count": 6,
+          "span": 60,
+          "digest": "d116b453"
+        },
+        {
+          "id": "g-020#c4",
+          "unitId": "g-020",
+          "index": 4,
+          "count": 6,
+          "span": 60,
+          "digest": "6c58a3fc"
+        },
+        {
+          "id": "g-020#c5",
+          "unitId": "g-020",
+          "index": 5,
+          "count": 6,
+          "span": 22,
+          "digest": "026066d3"
+        },
+        {
+          "id": "g-021#c0",
+          "unitId": "g-021",
+          "index": 0,
+          "count": 2,
+          "span": 60,
+          "digest": "41430f09"
+        },
+        {
+          "id": "g-021#c1",
+          "unitId": "g-021",
+          "index": 1,
+          "count": 2,
+          "span": 39,
+          "digest": "7afa63de"
+        },
+        {
+          "id": "g-022#c0",
+          "unitId": "g-022",
+          "index": 0,
+          "count": 2,
+          "span": 60,
+          "digest": "37bee25e"
+        },
+        {
+          "id": "g-022#c1",
+          "unitId": "g-022",
+          "index": 1,
+          "count": 2,
+          "span": 43,
+          "digest": "991849e8"
+        },
+        {
+          "id": "g-023#c0",
+          "unitId": "g-023",
+          "index": 0,
+          "count": 3,
+          "span": 60,
+          "digest": "65b12514"
+        },
+        {
+          "id": "g-023#c1",
+          "unitId": "g-023",
+          "index": 1,
+          "count": 3,
+          "span": 60,
+          "digest": "2a3ae8cd"
+        },
+        {
+          "id": "g-023#c2",
+          "unitId": "g-023",
+          "index": 2,
+          "count": 3,
+          "span": 40,
+          "digest": "5189f9e4"
+        },
+        {
+          "id": "g-024#c0",
+          "unitId": "g-024",
+          "index": 0,
+          "count": 4,
+          "span": 60,
+          "digest": "f9e9058e"
+        },
+        {
+          "id": "g-024#c1",
+          "unitId": "g-024",
+          "index": 1,
+          "count": 4,
+          "span": 60,
+          "digest": "81a143c7"
+        },
+        {
+          "id": "g-024#c2",
+          "unitId": "g-024",
+          "index": 2,
+          "count": 4,
+          "span": 60,
+          "digest": "bb2a443c"
+        },
+        {
+          "id": "g-024#c3",
+          "unitId": "g-024",
+          "index": 3,
+          "count": 4,
+          "span": 37,
+          "digest": "567a3e49"
+        },
+        {
+          "id": "g-025#c0",
+          "unitId": "g-025",
+          "index": 0,
+          "count": 4,
+          "span": 60,
+          "digest": "73547603"
+        },
+        {
+          "id": "g-025#c1",
+          "unitId": "g-025",
+          "index": 1,
+          "count": 4,
+          "span": 60,
+          "digest": "0b9658aa"
+        },
+        {
+          "id": "g-025#c2",
+          "unitId": "g-025",
+          "index": 2,
+          "count": 4,
+          "span": 60,
+          "digest": "0911c729"
+        },
+        {
+          "id": "g-025#c3",
+          "unitId": "g-025",
+          "index": 3,
+          "count": 4,
+          "span": 41,
+          "digest": "926e55e1"
+        },
+        {
+          "id": "g-026#c0",
+          "unitId": "g-026",
+          "index": 0,
+          "count": 5,
+          "span": 60,
+          "digest": "fd3d87cf"
+        },
+        {
+          "id": "g-026#c1",
+          "unitId": "g-026",
+          "index": 1,
+          "count": 5,
+          "span": 60,
+          "digest": "7a2a6136"
+        },
+        {
+          "id": "g-026#c2",
+          "unitId": "g-026",
+          "index": 2,
+          "count": 5,
+          "span": 60,
+          "digest": "51f05e3d"
+        },
+        {
+          "id": "g-026#c3",
+          "unitId": "g-026",
+          "index": 3,
+          "count": 5,
+          "span": 60,
+          "digest": "83729bd4"
+        },
+        {
+          "id": "g-026#c4",
+          "unitId": "g-026",
+          "index": 4,
+          "count": 5,
+          "span": 38,
+          "digest": "50a1f07e"
+        },
+        {
+          "id": "g-027#c0",
+          "unitId": "g-027",
+          "index": 0,
+          "count": 6,
+          "span": 60,
+          "digest": "d79ebb73"
+        },
+        {
+          "id": "g-027#c1",
+          "unitId": "g-027",
+          "index": 1,
+          "count": 6,
+          "span": 60,
+          "digest": "5c72246a"
+        },
+        {
+          "id": "g-027#c2",
+          "unitId": "g-027",
+          "index": 2,
+          "count": 6,
+          "span": 60,
+          "digest": "28ad0809"
+        },
+        {
+          "id": "g-027#c3",
+          "unitId": "g-027",
+          "index": 3,
+          "count": 6,
+          "span": 60,
+          "digest": "0b43edd8"
+        },
+        {
+          "id": "g-027#c4",
+          "unitId": "g-027",
+          "index": 4,
+          "count": 6,
+          "span": 60,
+          "digest": "ce1cf2b7"
+        },
+        {
+          "id": "g-027#c5",
+          "unitId": "g-027",
+          "index": 5,
+          "count": 6,
+          "span": 35,
+          "digest": "6b820970"
+        },
+        {
+          "id": "g-028#c0",
+          "unitId": "g-028",
+          "index": 0,
+          "count": 2,
+          "span": 60,
+          "digest": "ab4c717c"
+        },
+        {
+          "id": "g-028#c1",
+          "unitId": "g-028",
+          "index": 1,
+          "count": 2,
+          "span": 52,
+          "digest": "77117ae0"
+        },
+        {
+          "id": "g-029#c0",
+          "unitId": "g-029",
+          "index": 0,
+          "count": 2,
+          "span": 60,
+          "digest": "52e24911"
+        },
+        {
+          "id": "g-029#c1",
+          "unitId": "g-029",
+          "index": 1,
+          "count": 2,
+          "span": 56,
+          "digest": "bcc10625"
+        },
+        {
+          "id": "g-030#c0",
+          "unitId": "g-030",
+          "index": 0,
+          "count": 3,
+          "span": 60,
+          "digest": "a0e15830"
+        },
+        {
+          "id": "g-030#c1",
+          "unitId": "g-030",
+          "index": 1,
+          "count": 3,
+          "span": 60,
+          "digest": "cf270231"
+        },
+        {
+          "id": "g-030#c2",
+          "unitId": "g-030",
+          "index": 2,
+          "count": 3,
+          "span": 53,
+          "digest": "71a0e73c"
+        },
+        {
+          "id": "g-031#c0",
+          "unitId": "g-031",
+          "index": 0,
+          "count": 4,
+          "span": 60,
+          "digest": "b3cbf650"
+        },
+        {
+          "id": "g-031#c1",
+          "unitId": "g-031",
+          "index": 1,
+          "count": 4,
+          "span": 60,
+          "digest": "a4ddd589"
+        },
+        {
+          "id": "g-031#c2",
+          "unitId": "g-031",
+          "index": 2,
+          "count": 4,
+          "span": 60,
+          "digest": "e7bad1ea"
+        },
+        {
+          "id": "g-031#c3",
+          "unitId": "g-031",
+          "index": 3,
+          "count": 4,
+          "span": 50,
+          "digest": "ff2b48b0"
+        },
+        {
+          "id": "g-032#c0",
+          "unitId": "g-032",
+          "index": 0,
+          "count": 4,
+          "span": 60,
+          "digest": "993931a7"
+        },
+        {
+          "id": "g-032#c1",
+          "unitId": "g-032",
+          "index": 1,
+          "count": 4,
+          "span": 60,
+          "digest": "996a5f7e"
+        },
+        {
+          "id": "g-032#c2",
+          "unitId": "g-032",
+          "index": 2,
+          "count": 4,
+          "span": 60,
+          "digest": "3044256d"
+        },
+        {
+          "id": "g-032#c3",
+          "unitId": "g-032",
+          "index": 3,
+          "count": 4,
+          "span": 54,
+          "digest": "681dad8b"
+        },
+        {
+          "id": "g-033#c0",
+          "unitId": "g-033",
+          "index": 0,
+          "count": 5,
+          "span": 60,
+          "digest": "fde5d9cd"
+        },
+        {
+          "id": "g-033#c1",
+          "unitId": "g-033",
+          "index": 1,
+          "count": 5,
+          "span": 60,
+          "digest": "79d5fc04"
+        },
+        {
+          "id": "g-033#c2",
+          "unitId": "g-033",
+          "index": 2,
+          "count": 5,
+          "span": 60,
+          "digest": "51106eff"
+        },
+        {
+          "id": "g-033#c3",
+          "unitId": "g-033",
+          "index": 3,
+          "count": 5,
+          "span": 60,
+          "digest": "160cac3e"
+        },
+        {
+          "id": "g-033#c4",
+          "unitId": "g-033",
+          "index": 4,
+          "count": 5,
+          "span": 51,
+          "digest": "9f0d8b11"
+        },
+        {
+          "id": "g-034#c0",
+          "unitId": "g-034",
+          "index": 0,
+          "count": 6,
+          "span": 60,
+          "digest": "a9b0f433"
+        },
+        {
+          "id": "g-034#c1",
+          "unitId": "g-034",
+          "index": 1,
+          "count": 6,
+          "span": 60,
+          "digest": "4715db22"
+        },
+        {
+          "id": "g-034#c2",
+          "unitId": "g-034",
+          "index": 2,
+          "count": 6,
+          "span": 60,
+          "digest": "49ca1149"
+        },
+        {
+          "id": "g-034#c3",
+          "unitId": "g-034",
+          "index": 3,
+          "count": 6,
+          "span": 60,
+          "digest": "9912db68"
+        },
+        {
+          "id": "g-034#c4",
+          "unitId": "g-034",
+          "index": 4,
+          "count": 6,
+          "span": 60,
+          "digest": "f7a8e1af"
+        },
+        {
+          "id": "g-034#c5",
+          "unitId": "g-034",
+          "index": 5,
+          "count": 6,
+          "span": 48,
+          "digest": "d8162434"
+        },
+        {
+          "id": "g-035#c0",
+          "unitId": "g-035",
+          "index": 0,
+          "count": 2,
+          "span": 60,
+          "digest": "4d53d5a2"
+        },
+        {
+          "id": "g-035#c1",
+          "unitId": "g-035",
+          "index": 1,
+          "count": 2,
+          "span": 12,
+          "digest": "8bf15bf2"
+        },
+        {
+          "id": "g-036#c0",
+          "unitId": "g-036",
+          "index": 0,
+          "count": 3,
+          "span": 60,
+          "digest": "0566adde"
+        },
+        {
+          "id": "g-036#c1",
+          "unitId": "g-036",
+          "index": 1,
+          "count": 3,
+          "span": 60,
+          "digest": "1b5a048f"
+        },
+        {
+          "id": "g-036#c2",
+          "unitId": "g-036",
+          "index": 2,
+          "count": 3,
+          "span": 9,
+          "digest": "452e74e5"
+        },
+        {
+          "id": "g-037#c0",
+          "unitId": "g-037",
+          "index": 0,
+          "count": 4,
+          "span": 60,
+          "digest": "407a334e"
+        },
+        {
+          "id": "g-037#c1",
+          "unitId": "g-037",
+          "index": 1,
+          "count": 4,
+          "span": 60,
+          "digest": "1f5bc097"
+        },
+        {
+          "id": "g-037#c2",
+          "unitId": "g-037",
+          "index": 2,
+          "count": 4,
+          "span": 60,
+          "digest": "2c9b0d24"
+        },
+        {
+          "id": "g-037#c3",
+          "unitId": "g-037",
+          "index": 3,
+          "count": 4,
+          "span": 6,
+          "digest": "4f19494b"
+        },
+        {
+          "id": "g-038#c0",
+          "unitId": "g-038",
+          "index": 0,
+          "count": 4,
+          "span": 60,
+          "digest": "ecbdddc5"
+        },
+        {
+          "id": "g-038#c1",
+          "unitId": "g-038",
+          "index": 1,
+          "count": 4,
+          "span": 60,
+          "digest": "f762b2fc"
+        },
+        {
+          "id": "g-038#c2",
+          "unitId": "g-038",
+          "index": 2,
+          "count": 4,
+          "span": 60,
+          "digest": "e7384aef"
+        },
+        {
+          "id": "g-038#c3",
+          "unitId": "g-038",
+          "index": 3,
+          "count": 4,
+          "span": 10,
+          "digest": "82e76f69"
+        },
+        {
+          "id": "g-039#c0",
+          "unitId": "g-039",
+          "index": 0,
+          "count": 5,
+          "span": 60,
+          "digest": "b547176f"
+        },
+        {
+          "id": "g-039#c1",
+          "unitId": "g-039",
+          "index": 1,
+          "count": 5,
+          "span": 60,
+          "digest": "53f9cd3e"
+        },
+        {
+          "id": "g-039#c2",
+          "unitId": "g-039",
+          "index": 2,
+          "count": 5,
+          "span": 60,
+          "digest": "6744909d"
+        },
+        {
+          "id": "g-039#c3",
+          "unitId": "g-039",
+          "index": 3,
+          "count": 5,
+          "span": 60,
+          "digest": "12dace74"
+        },
+        {
+          "id": "g-039#c4",
+          "unitId": "g-039",
+          "index": 4,
+          "count": 5,
+          "span": 7,
+          "digest": "fd56fd06"
+        },
+        {
+          "id": "g-040#c0",
+          "unitId": "g-040",
+          "index": 0,
+          "count": 6,
+          "span": 60,
+          "digest": "aa8e8db2"
+        },
+        {
+          "id": "g-040#c1",
+          "unitId": "g-040",
+          "index": 1,
+          "count": 6,
+          "span": 60,
+          "digest": "cba8d023"
+        },
+        {
+          "id": "g-040#c2",
+          "unitId": "g-040",
+          "index": 2,
+          "count": 6,
+          "span": 60,
+          "digest": "ffa61f50"
+        },
+        {
+          "id": "g-040#c3",
+          "unitId": "g-040",
+          "index": 3,
+          "count": 6,
+          "span": 60,
+          "digest": "d9b7da79"
+        },
+        {
+          "id": "g-040#c4",
+          "unitId": "g-040",
+          "index": 4,
+          "count": 6,
+          "span": 60,
+          "digest": "ee70a6a6"
+        },
+        {
+          "id": "g-040#c5",
+          "unitId": "g-040",
+          "index": 5,
+          "count": 6,
+          "span": 4,
+          "digest": "538e9b13"
+        }
+      ]
+    }
+  ]
+}
