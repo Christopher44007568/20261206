@@ -1,0 +1,6 @@
+/tmp-*
+*.out
+/node_modules/
+/artifacts/browser-smoke.json
+
+.tmp-go/

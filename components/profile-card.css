@@ -1,0 +1,119 @@
+/* 昵称资料卡：物理属性迁移样例。
+   扫描器会把 left/right 物理边映射为 inline-start/inline-end。 */
+.profile-scene {
+  padding: 22px;
+  background: #eef2ff;
+  border-radius: 18px;
+}
+
+.profile-card {
+  display: flex;
+  align-items: center;
+  width: min(580px, 100%);
+  margin: 0 auto;
+  padding: 18px 20px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-left: 5px solid #2563eb;
+  border-radius: 16px;
+  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.10);
+}
+
+.profile-avatar {
+  flex: 0 0 auto;
+  width: 58px;
+  height: 58px;
+  margin-right: 16px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #2563eb, #7c3aed);
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.profile-main {
+  min-width: 0;
+  flex: 1;
+}
+
+.profile-name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 7px;
+}
+
+.profile-nickname {
+  margin-left: 2px;
+  color: #0f172a;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.profile-handle {
+  margin-left: 8px;
+  color: #64748b;
+  font-size: 13px;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.profile-tag {
+  margin-left: 6px;
+  padding-left: 8px;
+  border-left-width: 2px;
+  border-left-style: solid;
+  border-left-color: #93c5fd;
+  color: #1d4ed8;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.profile-status {
+  margin-left: auto;
+  padding-left: 10px;
+  border-left: 1px solid #cbd5e1;
+  color: #15803d;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.profile-bio {
+  margin: 0 0 14px;
+  color: #475569;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.profile-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.profile-btn {
+  padding: 8px 16px;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.profile-btn.primary {
+  margin-right: 8px;
+  padding-right: 18px;
+  border-right: 2px solid #1d4ed8;
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
+}
+
+.profile-btn.ghost {
+  border-right-color: #e2e8f0;
+}

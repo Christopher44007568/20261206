@@ -1,0 +1,16 @@
+{
+  "name": "css-logical-property-migration-previewer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CSS 物理属性到逻辑属性迁移预览器：Go 标准库服务、原生前端、真实 RTL 布局测量与原子导入。",
+  "scripts": {
+    "check:js": "node --check web/app.js && node --check web/scenes.js && node --check tools/browser-smoke.cjs",
+    "test": "go test -count=1 ./...",
+    "test:race": "go test -race -count=1 ./...",
+    "smoke": "node tools/browser-smoke.cjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}

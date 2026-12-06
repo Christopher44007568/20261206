@@ -1,0 +1,96 @@
+/* 双向聊天线程： incoming/outgoing 使用物理左右边距与边框。 */
+.chat-scene {
+  padding: 20px;
+  background: #f8fafc;
+  border-radius: 18px;
+  border: 1px solid #e2e8f0;
+}
+
+.chat-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.chat-message {
+  max-width: 82%;
+  padding: 11px 15px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+}
+
+.chat-message.incoming {
+  margin-right: auto;
+  padding-left: 14px;
+  border-left: 3px solid #0ea5e9;
+}
+
+.chat-message.outgoing {
+  margin-left: auto;
+  padding-right: 14px;
+  border-right: 3px solid #f59e0b;
+  background: #fffbeb;
+}
+
+.chat-nickname {
+  display: block;
+  margin-bottom: 4px;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.chat-nickname.latin {
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: left;
+}
+
+.chat-text {
+  margin: 0;
+  color: #0f172a;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.chat-meta {
+  margin-top: 6px;
+  color: #94a3b8;
+  font-size: 11px;
+  text-align: left;
+}
+
+.chat-meta.rtl-time {
+  direction: rtl;
+  text-align: right;
+}
+
+.chat-reply {
+  display: flex;
+  align-items: center;
+  margin-top: 14px;
+  padding-left: 10px;
+  border-left: 1px dashed #cbd5e1;
+}
+
+.chat-reply-input {
+  flex: 1;
+  padding: 9px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  background: #ffffff;
+  font-size: 13px;
+}
+
+.chat-send {
+  margin-left: 8px;
+  padding-left: 14px;
+  border-left: 1px solid #bfdbfe;
+  border-radius: 999px;
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+}

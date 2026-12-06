@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>CSS 逻辑属性迁移预览器</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">⇄</div>
+      <div>
+        <h1>CSS 逻辑属性迁移预览器</h1>
+        <p>扫描本地组件样式 · 区分语法替换与 RTL 真实布局变化</p>
+      </div>
+    </div>
+    <div class="header-controls">
+      <div class="dir-switch" role="group" aria-label="预览方向切换">
+        <button type="button" class="dir-btn active" data-dir="ltr" aria-pressed="true">LTR</button>
+        <button type="button" class="dir-btn" data-dir="rtl" aria-pressed="false">RTL</button>
+      </div>
+      <button type="button" id="remeasure-btn" class="btn">重新测量</button>
+      <button type="button" id="rescan-btn" class="btn primary">重新扫描</button>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <section class="panel top-toolbar" aria-label="扫描控制">
+      <label class="root-field" for="root-input">扫描目录
+        <input id="root-input" value="components" spellcheck="false" autocomplete="off">
+      </label>
+      <div class="scan-stats" id="scan-stats" aria-live="polite">
+        <span class="stat-pill">等待扫描</span>
+      </div>
+      <div class="toolbar-actions">
+        <button type="button" id="select-all-btn" class="btn">全选可迁移</button>
+        <button type="button" id="import-selected-btn" class="btn primary">导入所选替换</button>
+        <button type="button" id="reset-demo-btn" class="btn danger">重置样例</button>
+      </div>
+    </section>
+
+    <div class="workspace-grid">
+      <aside class="panel diff-panel" aria-label="替换差异列表">
+        <div class="panel-head">
+          <div>
+            <h2>替换前后差异</h2>
+            <p>勾选后可批量导入；已导入项可在下方逐条回退。</p>
+          </div>
+          <span class="stat-pill accent" id="selected-count">已选 0</span>
+        </div>
+        <div class="filter-chips" id="family-filters" role="group" aria-label="按属性族筛选">
+          <button type="button" class="chip active" data-family="all">全部</button>
+          <button type="button" class="chip" data-family="margin">margin</button>
+          <button type="button" class="chip" data-family="padding">padding</button>
+          <button type="button" class="chip" data-family="border">border</button>
+          <button type="button" class="chip" data-family="other">其他</button>
+        </div>
+        <div class="diff-list" id="diff-list"></div>
+      </aside>
+
+      <section class="center-column">
+        <section class="panel lab-panel" aria-label="真实布局实测台">
+          <div class="panel-head">
+            <div>
+              <h2>真实布局实测台</h2>
+              <p id="lab-direction-label">当前预览方向：LTR；切换后会重新测量所有相关组件。</p>
+            </div>
+            <div class="badge-row">
+              <span class="badge syntax">语法差异</span>
+              <span class="badge geometry-zero">几何一致</span>
+              <span class="badge geometry-change">布局变化</span>
+            </div>
+          </div>
+          <div class="scene-tabs" id="scene-tabs" role="tablist" aria-label="组件场景"></div>
+          <div class="compare-grid">
+            <div class="preview-column">
+              <div class="preview-caption before">
+                <strong>迁移前 · 物理属性</strong>
+                <code id="before-dir-label">dir="ltr"</code>
+              </div>
+              <div class="shadow-host" id="before-host" data-preview-dir="ltr" data-variant="before"></div>
+              <div class="measure-readout" id="before-readout">尚未测量</div>
+            </div>
+            <div class="preview-column">
+              <div class="preview-caption after">
+                <strong>迁移后 · 逻辑属性</strong>
+                <code id="after-dir-label">dir="ltr"</code>
+              </div>
+              <div class="shadow-host" id="after-host" data-preview-dir="ltr" data-variant="after"></div>
+              <div class="measure-readout" id="after-readout">尚未测量</div>
+            </div>
+          </div>
+          <div class="measure-table-wrap">
+            <table class="measure-table" aria-label="方向切换几何测量">
+              <thead>
+                <tr>
+                  <th>替换</th>
+                  <th>目标</th>
+                  <th>LTR 位移 Δ</th>
+                  <th>RTL 位移 Δ</th>
+                  <th>结论</th>
+                </tr>
+              </thead>
+              <tbody id="measure-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel import-panel" aria-label="导入与回退">
+          <div class="panel-head">
+            <div>
+              <h2>导入与单条回退</h2>
+              <p>导入会重新扫描并校验全部 ID；任一失败都不会修改文件。</p>
+            </div>
+            <button type="button" id="refresh-changes-btn" class="btn small">刷新变更</button>
+          </div>
+          <div class="change-list" id="change-list"><div class="empty-line">尚未导入替换。</div></div>
+          <div class="message" id="import-message" role="status" aria-live="polite"></div>
+        </section>
+      </section>
+
+      <aside class="right-column">
+        <section class="panel records-panel" aria-label="迁移记录">
+          <div class="panel-head">
+            <h2>通过 / 失败记录</h2>
+            <button type="button" id="refresh-records-btn" class="btn small">刷新</button>
+          </div>
+          <div class="record-tabs" role="tablist">
+            <button type="button" class="record-tab active pass" data-bucket="passes">通过 <span id="pass-count">0</span></button>
+            <button type="button" class="record-tab fail" data-bucket="failures">失败 <span id="fail-count">0</span></button>
+          </div>
+          <div class="record-list" id="record-list"><div class="empty-line">暂无记录</div></div>
+        </section>
+
+        <section class="panel parallel-panel" aria-label="多入口并行">
+          <h2>不同入口并行处理</h2>
+          <p>同一操作 ID 从 Web、CLI、API 并发提交；相同预览操作只执行一次，通过与失败记录不合并。</p>
+          <div class="form-row">
+            <label for="parallel-fault">并行故障路径（可选）</label>
+            <select id="parallel-fault">
+              <option value="">无故障</option>
+              <option value="scan">scan 阶段</option>
+              <option value="analyze">analyze 阶段</option>
+              <option value="components/profile-card.css">profile-card.css 路径</option>
+            </select>
+          </div>
+          <button type="button" id="parallel-run-btn" class="btn primary">三入口并行预览</button>
+          <div class="parallel-results" id="parallel-results"></div>
+        </section>
+
+        <section class="panel job-panel" aria-label="可取消故障任务">
+          <h2>Go 故障路径任务</h2>
+          <p>后端任务返回结构化故障/可选结果；每个任务可独立取消。</p>
+          <div class="form-row">
+            <label for="job-mode">任务模式</label>
+            <select id="job-mode">
+              <option value="preview">preview 扫描预览</option>
+              <option value="import">import 原子导入</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label for="job-fault">故障路径</label>
+            <select id="job-fault"></select>
+          </div>
+          <div class="job-actions">
+            <button type="button" id="job-start-btn" class="btn primary">启动任务</button>
+            <button type="button" id="job-cancel-btn" class="btn danger" disabled>取消任务</button>
+          </div>
+          <div class="job-status" id="job-status">空闲</div>
+          <pre id="job-log">任务日志将显示在这里。</pre>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="/scenes.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
