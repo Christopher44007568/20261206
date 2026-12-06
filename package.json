@@ -1,0 +1,14 @@
+{
+  "name": "request-retry-console",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Configurable frontend request retry console with a deterministic Go interface simulator",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "go:test": "go test ./...",
+    "server": "go run ./cmd/server",
+    "build": "go build -o .gotmp/retry-console ./cmd/server",
+    "smoke": "node scripts/browser-smoke.mjs"
+  }
+}

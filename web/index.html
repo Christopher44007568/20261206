@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>请求重试控制台 · Request Retry Console</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔁</text></svg>" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+      </span>
+      <div>
+        <h1>请求重试控制台</h1>
+        <p class="brand-sub">可配置策略 · 错误分类 · 幂等防重 · 版本回滚留痕</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="health" id="health-pill" data-testid="health-pill" title="Go 接口模拟器健康状态">
+        <span class="dot dot-muted" id="health-dot"></span><span id="health-text">连接模拟器…</span>
+      </span>
+      <span class="entry-badge" id="entry-badge" data-testid="entry-badge" title="当前 UI 入口标识">入口 <b id="entry-id">entry:console</b></span>
+      <button class="btn btn-ghost" id="open-tab-b" data-testid="open-tab-b" title="以另一个入口打开新标签页">↗ 第二入口</button>
+      <button class="btn btn-primary" id="auto-toggle" data-testid="auto-toggle" aria-pressed="true">⏸ 暂停自动重试</button>
+      <button class="btn btn-ghost" id="reset-btn" data-testid="reset-btn" title="清空本地状态与模拟器日志">↺ 重置</button>
+    </div>
+  </header>
+
+  <div class="recovery-banner" id="recovery-banner" data-testid="recovery-banner" hidden>
+    <span class="recovery-icon">🛟</span>
+    <div class="recovery-text" id="recovery-text"></div>
+    <button class="btn btn-small btn-ghost" id="recovery-close">知道了</button>
+  </div>
+
+  <main class="layout">
+    <section class="col-main">
+      <article class="panel" id="library-panel">
+        <div class="panel-head">
+          <div>
+            <h2>固定样例库 <span class="count-pill" id="sample-count">0</span></h2>
+            <p class="panel-hint">由 Go 接口模拟器回传的一组固定样例，元数据完整保留；点击“发起请求”创建重试任务。</p>
+          </div>
+          <div class="panel-actions">
+            <button class="btn btn-small btn-ghost" id="refresh-samples">刷新样例</button>
+            <button class="btn btn-small btn-primary" id="launch-all-btn" data-testid="launch-all">▶ 一键演示全部</button>
+          </div>
+        </div>
+        <div class="sample-grid" id="sample-grid" data-testid="sample-grid"></div>
+      </article>
+
+      <article class="panel" id="tasks-panel">
+        <div class="panel-head">
+          <div>
+            <h2>重试任务 <span class="count-pill" id="task-count">0</span></h2>
+            <p class="panel-hint" id="task-stats" data-testid="task-stats">尚无任务</p>
+          </div>
+          <div class="panel-actions">
+            <label class="fast-toggle" title="压缩模拟器延迟，便于本地快速验证">
+              <input type="checkbox" id="fast-server" checked /> 快速延迟
+            </label>
+          </div>
+        </div>
+        <div class="task-list" id="task-list" data-testid="task-list">
+          <div class="empty-state" id="task-empty">
+            <div class="empty-icon">📡</div>
+            <p>从上方样例库发起一个请求，这里会展示分类、尝试次数与控制操作。</p>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <aside class="col-side">
+      <nav class="side-tabs" role="tablist">
+        <button class="side-tab is-active" data-tab="policy" data-testid="tab-policy">策略配置</button>
+        <button class="side-tab" data-tab="version" data-testid="tab-version">版本检查点</button>
+        <button class="side-tab" data-tab="conflicts" data-testid="tab-conflicts">冲突依据 <span class="tab-badge" id="conflict-badge" data-testid="conflict-badge">0</span></button>
+        <button class="side-tab" data-tab="requests" data-testid="tab-requests">请求日志</button>
+      </nav>
+
+      <div class="side-panel" data-panel="policy">
+        <div class="panel-head compact"><h2>重试策略（按类别 × 尝试次数）</h2></div>
+        <div class="policy-body" id="policy-editor" data-testid="policy-editor"></div>
+        <div class="panel-foot">
+          <button class="btn btn-small btn-ghost" id="policy-reset">恢复默认</button>
+          <button class="btn btn-small btn-primary" id="policy-save" data-testid="policy-save">保存策略</button>
+        </div>
+      </div>
+
+      <div class="side-panel" data-panel="version" hidden>
+        <div class="panel-head compact"><h2>版本与检查点</h2></div>
+        <div class="version-body" id="version-panel" data-testid="version-panel"></div>
+      </div>
+
+      <div class="side-panel" data-panel="conflicts" hidden>
+        <div class="panel-head compact"><h2>冲突依据 · 审计留痕</h2></div>
+        <div class="conflict-body" id="conflict-list" data-testid="conflict-list"></div>
+      </div>
+
+      <div class="side-panel" data-panel="requests" hidden>
+        <div class="panel-head compact">
+          <h2>Go 模拟器请求日志</h2>
+          <button class="btn btn-small btn-ghost" id="refresh-requests">刷新</button>
+        </div>
+        <div class="request-log" id="request-log" data-testid="request-log"></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Attempt timeline drawer -->
+  <div class="drawer-scrim" id="drawer-scrim" hidden></div>
+  <aside class="drawer" id="attempt-drawer" data-testid="attempt-drawer" aria-hidden="true">
+    <div class="drawer-head">
+      <div>
+        <h2 id="drawer-title">每次尝试</h2>
+        <p class="panel-hint" id="drawer-subtitle"></p>
+      </div>
+      <button class="icon-btn" id="drawer-close" aria-label="关闭">✕</button>
+    </div>
+    <div class="drawer-body" id="attempt-timeline" data-testid="attempt-timeline"></div>
+  </aside>
+
+  <!-- Category handling modal -->
+  <div class="modal-scrim" id="handling-scrim" hidden>
+    <div class="modal" role="dialog" aria-modal="true" data-testid="handling-modal">
+      <div class="modal-head">
+        <h2 id="handling-title">处理入口</h2>
+        <button class="icon-btn" id="handling-close" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body" id="handling-body"></div>
+      <div class="modal-foot" id="handling-foot"></div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toast-stack" data-testid="toast-stack" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
