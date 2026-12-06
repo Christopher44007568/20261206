@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>本地化文案优先级排队器</title>
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">译</div>
+      <div>
+        <h1>本地化文案优先级排队器</h1>
+        <p>页面原文只读 · 队列排序独立 · 人工锁定/延后只影响顺序</p>
+      </div>
+    </div>
+    <div class="badges">
+      <span id="api-version-badge" class="badge">API v2</span>
+      <span id="response-version-badge" class="badge">响应版本待加载</span>
+      <span id="result-version-badge" class="badge result">结果版本待加载</span>
+      <span id="connection-badge" class="badge muted">连接中</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="column source-column" aria-label="页面原文与接口桩">
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h2>页面原文资源</h2>
+            <p id="page-meta">Go 桩提供的只读页面副本；队列变化不会改写正文。</p>
+          </div>
+          <div class="button-row">
+            <button id="btn-simulate-page" class="btn secondary" type="button">模拟页面更新</button>
+            <button id="btn-reconcile" class="btn" type="button">重新核对内容</button>
+          </div>
+        </div>
+        <div id="page-resources" class="resource-list"></div>
+      </article>
+
+      <article class="card stub-card">
+        <div class="card-head">
+          <div>
+            <h2>Go 接口桩 · 响应版本</h2>
+            <p>本地联调由 Go <code>net/http</code> 桩承担；v1 与 v2 结果结构分开。</p>
+          </div>
+          <button id="btn-load-versions" class="btn ghost" type="button">刷新版本目录</button>
+        </div>
+        <div id="stub-versions" class="version-grid"></div>
+        <div class="button-row stub-actions">
+          <button id="btn-stub-v1" class="btn secondary" type="button">调用 v1 桩计划</button>
+          <button id="btn-stub-v2" class="btn" type="button">调用 v2 桩计划</button>
+        </div>
+        <pre id="stub-output" class="json-output" aria-live="polite">点击按钮查看带 responseVersion / resultVersion 的桩响应。</pre>
+      </article>
+    </section>
+
+    <section class="column queue-column" aria-label="翻译优先级队列">
+      <article class="card queue-toolbar">
+        <div id="queue-stats" class="stats"></div>
+        <div class="toolbar-row">
+          <input id="search-input" type="search" placeholder="搜索文案、任务号、页面路径或来源 ID">
+          <select id="filter-select" aria-label="筛选队列">
+            <option value="active">活动队列</option>
+            <option value="locked">人工锁定</option>
+            <option value="deferred">已延后</option>
+            <option value="conflicts">冲突/待核对</option>
+            <option value="all">全部条目</option>
+          </select>
+          <button id="btn-create-version" class="btn secondary" type="button">保存版本</button>
+          <button id="btn-history" class="btn secondary" type="button">历史 / 恢复</button>
+          <button id="btn-clear" class="btn danger" type="button">清空队列</button>
+        </div>
+        <div class="drill-row">
+          <button id="btn-concurrent-drill" class="btn accent" type="button">两处同时改动演练：A 锁定 + B 延后（1.2s）</button>
+          <span id="drill-status" class="inline-status">历史抽屉可保持打开，操作不会被查看历史打断。</span>
+        </div>
+      </article>
+
+      <div id="queue-list" class="queue-list" aria-live="polite"></div>
+
+      <article class="card drafts-card">
+        <div class="card-head">
+          <div>
+            <h2>临时稿与原任务</h2>
+            <p>临时译稿只属于排队模块；从旧版本恢复时，会跟随对应原任务一起还原。</p>
+          </div>
+        </div>
+        <div id="draft-list" class="draft-list"></div>
+      </article>
+    </section>
+  </main>
+
+  <div id="history-drawer" class="drawer" aria-hidden="true">
+    <div class="drawer-backdrop" data-close-history></div>
+    <aside class="drawer-panel" role="dialog" aria-modal="true" aria-label="队列历史与版本">
+      <header class="drawer-header">
+        <h2>队列历史与版本</h2>
+        <button id="btn-close-history" class="icon-btn" type="button" aria-label="关闭历史" data-close-history>×</button>
+      </header>
+      <div class="drawer-body">
+        <section>
+          <h3>版本快照与恢复</h3>
+          <div id="version-list" class="version-list"></div>
+        </section>
+        <section>
+          <h3>操作历史</h3>
+          <div id="history-list" class="history-list"></div>
+        </section>
+        <section>
+          <h3>在途 / 最近操作</h3>
+          <div id="operation-list" class="operation-list"></div>
+        </section>
+      </div>
+    </aside>
+  </div>
+
+  <div id="modal-root"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="/dom.js" defer></script>
+  <script src="/api.js" defer></script>
+  <script src="/render.js" defer></script>
+  <script src="/panels.js" defer></script>
+  <script src="/app.js" defer></script>
+  <script src="/events.js" defer></script>
+</body>
+</html>

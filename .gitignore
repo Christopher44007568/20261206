@@ -1,0 +1,6 @@
+/localization-priority-queue
+/tmp/
+.tmp/
+*.out
+node_modules/
+.DS_Store

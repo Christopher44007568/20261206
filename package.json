@@ -1,0 +1,19 @@
+{
+  "name": "localization-priority-queue",
+  "version": "1.0.0",
+  "private": true,
+  "description": "本地化文案优先级队列、只读页面资源、版本化 Go 接口桩、旧版临时稿恢复与并发协作演示",
+  "type": "commonjs",
+  "scripts": {
+    "start": "go run .",
+    "test": "go test ./...",
+    "test:race": "mkdir -p .tmp && GOTMPDIR=.tmp TMPDIR=.tmp go test -race ./...",
+    "lint:go": "go vet ./...",
+    "check:js": "find web scripts -maxdepth 1 -type f \\( -name '*.js' -o -name '*.mjs' \\) -print0 | xargs -0 -n1 node --check",
+    "smoke:api": "node scripts/api-smoke.mjs",
+    "smoke:browser": "node scripts/browser-smoke.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
