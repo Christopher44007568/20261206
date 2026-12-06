@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>输入法组合校验联调</title>
+    <link rel="stylesheet" href="/css/app.css" />
+  </head>
+  <body>
+    <main class="page">
+      <header>
+        <h1>输入法组合校验</h1>
+        <p class="sub">中文 / 日本語 / 한국어 输入法组合阶段不触发半截字符串错误</p>
+      </header>
+
+      <section class="toolbar">
+        <label>
+          规则版本
+          <select id="version-select"></select>
+        </label>
+        <label>
+          语言规则
+          <select id="lang-select">
+            <option value="zh">中文</option>
+            <option value="ja">日本語</option>
+            <option value="ko">한국어</option>
+          </select>
+        </label>
+        <button id="reopen-btn" type="button">关闭并重新进入组合</button>
+      </section>
+
+      <section id="phase-banner" class="banner idle">
+        阶段：<strong id="phase-text">idle</strong>
+        <span id="phase-field"></span>
+        <span id="phase-draft"></span>
+      </section>
+
+      <form id="ime-form" novalidate>
+        <div id="fields"></div>
+        <div class="actions">
+          <button type="submit" id="submit-btn">提交</button>
+          <span id="submit-hint" class="hint"></span>
+        </div>
+      </form>
+
+      <section class="panels">
+        <div>
+          <h2>状态历史（composition / candidate / commit）</h2>
+          <ol id="history-list" class="history"></ol>
+        </div>
+        <div>
+          <h2>对象导入去重</h2>
+          <div class="actions">
+            <button id="import-a" type="button">导入 A/B</button>
+            <button id="import-dup" type="button">再次导入 A（重复）</button>
+            <button id="remove-a" type="button">删除 A</button>
+          </div>
+          <ul id="object-list" class="objects"></ul>
+          <p id="import-result" class="hint"></p>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="/js/app.js"></script>
+  </body>
+</html>

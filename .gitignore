@@ -1,0 +1,4 @@
+bin/
+*.log
+artifacts/server.pid
+node_modules/

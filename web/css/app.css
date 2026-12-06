@@ -1,0 +1,77 @@
+:root {
+  --bg: #f6f7fb;
+  --card: #ffffff;
+  --line: #d9deea;
+  --text: #1f2533;
+  --muted: #6a7282;
+  --primary: #2f6df6;
+  --danger: #d64545;
+  --warn: #b7791f;
+  --ok: #2f8f4e;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "PingFang SC", "Hiragino Sans", "Noto Sans CJK KR", system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.page {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px 20px 48px;
+}
+
+h1 { margin: 0 0 4px; font-size: 24px; }
+h2 { font-size: 15px; margin: 0 0 8px; }
+.sub { margin: 0 0 20px; color: var(--muted); }
+
+.toolbar, .banner, form, .panels > div {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+}
+
+.toolbar { display: flex; gap: 16px; flex-wrap: wrap; align-items: end; }
+.toolbar label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+select, button, input {
+  font: inherit;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--text);
+}
+button { cursor: pointer; background: var(--primary); color: #fff; border-color: var(--primary); }
+button.secondary { background: #fff; color: var(--text); }
+
+.banner { display: flex; gap: 10px; align-items: center; font-size: 14px; }
+.banner.idle { border-color: var(--line); }
+.banner.composing { border-color: var(--warn); }
+.banner.candidate { border-color: var(--primary); }
+
+.field { margin-bottom: 14px; }
+.field label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+.field input { width: 100%; }
+.field input.composing { border-color: var(--warn); background: #fffaf0; }
+.field .error { color: var(--danger); font-size: 12px; margin-top: 4px; }
+.field .error-marker { color: var(--danger); font-weight: 600; }
+.field .rule { color: var(--muted); font-size: 11px; margin-top: 2px; }
+
+.actions { display: flex; gap: 10px; align-items: center; }
+.hint { font-size: 12px; color: var(--muted); }
+.hint.blocked { color: var(--danger); }
+.hint.ok { color: var(--ok); }
+
+.panels { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.history { margin: 0; padding-left: 18px; font-size: 12px; max-height: 240px; overflow: auto; }
+.history li { margin-bottom: 3px; }
+.history .t-composition { color: var(--warn); }
+.history .t-candidate { color: var(--primary); }
+.history .t-commit { color: var(--ok); }
+.objects { padding-left: 18px; font-size: 13px; }
