@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#09121f" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <title>会话超时协调器 · Session Timeout Coordinator</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="ambient ambient-a"></div>
+  <div class="ambient ambient-b"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div>
+        <p class="eyebrow">SESSION TIMEOUT COORDINATOR</p>
+        <h1>会话超时协调器</h1>
+      </div>
+    </div>
+    <div class="topbar-meta">
+      <span id="connection-pill" class="status-pill is-checking"><i></i><span>正在连接</span></span>
+      <span id="version-pill" class="version-pill">v—</span>
+      <span id="tab-pill" class="tab-pill">tab —</span>
+    </div>
+  </header>
+
+  <main class="dashboard">
+    <section class="panel session-panel" aria-labelledby="session-heading">
+      <div class="panel-head">
+        <div>
+          <p class="section-index">01 / SESSION</p>
+          <h2 id="session-heading">会话倒计时</h2>
+        </div>
+        <div id="session-state-badge" class="state-badge is-active">活动</div>
+      </div>
+
+      <div class="session-hero">
+        <div class="ring-wrap" aria-hidden="true">
+          <svg class="ring" viewBox="0 0 120 120">
+            <circle class="ring-track" cx="60" cy="60" r="52" pathLength="100"></circle>
+            <circle id="ring-progress" class="ring-progress" cx="60" cy="60" r="52" pathLength="100"></circle>
+          </svg>
+          <div class="ring-center">
+            <strong id="countdown-value">02:00</strong>
+            <span id="countdown-caption">剩余时间</span>
+          </div>
+        </div>
+        <div class="session-copy">
+          <p id="session-title" class="session-title">会话保持中</p>
+          <p id="session-message" class="session-message">所有标签页共用同一个到期版本。</p>
+          <div class="session-facts">
+            <div><span>共享版本</span><strong id="session-version">—</strong></div>
+            <div><span>提醒阈值</span><strong id="warning-threshold">—</strong></div>
+            <div><span>本次轮次</span><strong id="round-state">待启动</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="progress-rail" aria-hidden="true"><span id="progress-fill"></span><em id="progress-marker"></em></div>
+
+      <div class="session-actions">
+        <button id="btn-extend" class="button button-primary" type="button">延长会话<small>生成新到期版本</small></button>
+        <button id="btn-logout" class="button button-danger" type="button">注销本地会话<small>保留已保存草稿</small></button>
+        <button id="btn-recheck" class="button button-ghost" type="button">立即核对</button>
+      </div>
+
+      <div id="session-banner" class="inline-banner" hidden>
+        <span class="banner-icon">!</span>
+        <div><strong id="banner-title">会话提醒</strong><p id="banner-message"></p></div>
+        <button id="btn-banner-action" class="banner-action" type="button" hidden>处理</button>
+      </div>
+
+      <div class="session-foot">
+        <span id="generation-label" class="mono">generation —</span>
+        <span id="session-id-label" class="mono">session —</span>
+      </div>
+    </section>
+
+    <aside class="panel lab-panel" aria-labelledby="lab-heading">
+      <div class="panel-head">
+        <div><p class="section-index">02 / LAB</p><h2 id="lab-heading">版本化测试台</h2></div>
+        <span class="lab-chip">Go</span>
+      </div>
+      <p class="panel-intro">服务端按版本号返回固定结构回包，可反复制造提醒、到期和新版本场景。</p>
+      <div class="lab-grid">
+        <button class="mini-action" data-lab="reset-2m" type="button"><strong>重置 2 分钟</strong><span>version → 1</span></button>
+        <button class="mini-action" data-lab="reset-45s" type="button"><strong>重置 45 秒</strong><span>快速触发提醒</span></button>
+        <button class="mini-action" data-lab="warn" type="button"><strong>拨到提醒区</strong><span>剩余 20 秒</span></button>
+        <button class="mini-action" data-lab="expire" type="button"><strong>直接到期</strong><span>仍可延长恢复</span></button>
+        <button class="mini-action" data-lab="new-version" type="button"><strong>后台推送版本</strong><span>先释放旧轮次</span></button>
+        <button class="mini-action" data-lab="sleep" type="button"><strong>模拟休眠恢复</strong><span>不累计错误时间</span></button>
+      </div>
+      <label class="switch-line">
+        <span><strong>模拟离线</strong><small>草稿与待办保持不动</small></span>
+        <input id="toggle-offline" type="checkbox" /><i aria-hidden="true"></i>
+      </label>
+      <div class="lab-note"><span>最近同步回包</span><code id="lab-response-meta">等待请求…</code></div>
+      <pre id="response-json" class="response-json" aria-label="结构化回包">{
+  "status": "waiting"
+}</pre>
+    </aside>
+
+    <section class="panel draft-panel" aria-labelledby="draft-heading">
+      <div class="panel-head">
+        <div><p class="section-index">03 / DRAFT</p><h2 id="draft-heading">本地草稿</h2></div>
+        <div class="save-state"><i></i><span id="draft-save-state">已载入</span></div>
+      </div>
+      <p class="panel-intro">草稿使用独立的存储键。会话到期、离线或注销都不会清除它。</p>
+      <div class="draft-editor">
+        <textarea id="draft-content" spellcheck="false" placeholder="写下需要保留的内容。倒计时结束、断网或注销后，这段草稿仍会留在这里。"></textarea>
+        <div class="draft-footer"><span id="draft-meta">尚未保存</span><span id="draft-count">0 字</span></div>
+      </div>
+      <div class="draft-keys">
+        <span><b>草稿键</b> session-timeout:draft:v1</span>
+        <span><b>待办键</b> session-timeout:pending:v1</span>
+      </div>
+    </section>
+
+    <section class="panel sync-panel" aria-labelledby="sync-heading">
+      <div class="panel-head">
+        <div><p class="section-index">04 / TABS</p><h2 id="sync-heading">多标签同步</h2></div>
+        <span id="peer-count" class="count-chip">1 个标签</span>
+      </div>
+      <div class="shared-version-card">
+        <span class="pulse-dot"></span>
+        <div><p>共享到期版本</p><strong id="shared-version-value">v—</strong></div>
+        <span id="shared-version-note">等待协调器</span>
+      </div>
+      <div id="tab-list" class="tab-list"></div>
+      <p class="sync-hint">任一标签延长后，其他标签立即停止旧倒计时；旧版本回包会被标记为 stale。</p>
+    </section>
+
+    <section class="panel timeline-panel" aria-labelledby="timeline-heading">
+      <div class="panel-head">
+        <div><p class="section-index">05 / TRACE</p><h2 id="timeline-heading">协调轨迹</h2></div>
+        <button id="btn-clear-events" class="text-button" type="button">清空显示</button>
+      </div>
+      <ol id="event-list" class="event-list" aria-live="polite">
+        <li class="event-empty">等待第一条同步事件…</li>
+      </ol>
+    </section>
+  </main>
+
+  <div id="prompt-layer" class="prompt-layer" hidden>
+    <div class="prompt-card" role="dialog" aria-modal="true" aria-labelledby="prompt-title">
+      <div id="prompt-orb" class="prompt-orb"><span></span></div>
+      <p id="prompt-kicker" class="prompt-kicker">SESSION REMINDER</p>
+      <h2 id="prompt-title">会话即将到期</h2>
+      <p id="prompt-message" class="prompt-message"></p>
+      <div class="prompt-time"><strong id="prompt-countdown">00:20</strong><span>剩余时间</span></div>
+      <div class="prompt-actions">
+        <button id="btn-prompt-extend" class="button button-primary" type="button">延长会话</button>
+        <button id="btn-prompt-logout" class="button button-danger" type="button">注销本地会话</button>
+      </div>
+      <button id="btn-prompt-dismiss" class="prompt-dismiss" type="button">稍后处理，草稿不受影响</button>
+      <p class="prompt-version mono">version <span id="prompt-version">—</span> · tab <span id="prompt-tab">—</span></p>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

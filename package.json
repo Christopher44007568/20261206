@@ -1,0 +1,9 @@
+{
+  "name": "session-timeout-coordinator",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "check:js": "node --check web/js/api.js && node --check web/js/prompt-round.js && node --check web/js/coordinator.js && node --check web/js/draft-store.js && node --check web/js/app.js && node --check tests/prompt-round.test.js && node --check tests/session-coordinator.test.js && node --check tests/draft-store.test.js"
+  }
+}
