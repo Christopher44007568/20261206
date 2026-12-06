@@ -1,0 +1,22 @@
+{
+  "name": "lazy-route-error-recovery",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Route-level lazy-loaded reading modules with cancellable placeholders, resource/code/version failure classification, isolated retry, late-result reconciliation and a Go order-consistent mock server.",
+  "scripts": {
+    "check:js": "for f in web/js/*.js web/js/modules/*.js tools/*.mjs; do node --check \"$f\" || exit 1; done && echo \"check:js OK\"",
+    "test": "node --test web/js/*.test.js",
+    "test:go": "go test -count=1 ./...",
+    "vet:go": "go vet ./...",
+    "build:go": "go build -o .build/lrr-server ./cmd/server",
+    "smoke": "node tools/e2e-lazy-route.mjs",
+    "verify": "npm run check:js && npm test && npm run vet:go && npm run test:go"
+  },
+  "devDependencies": {
+    "playwright": "1.65.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

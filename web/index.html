@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>延迟路由加载错误恢复 · UID5-0034</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <div class="brand-text">
+          <h1>延迟路由加载错误恢复</h1>
+          <p>按路由延迟加载的阅读模块 · 可取消占位 · 资源/代码/版本三类失败区分 · 单模块重试隔离</p>
+        </div>
+      </div>
+      <div class="top-badges">
+        <span class="badge badge-code" data-testid="page-version-badge">页面代码版本 <b>v3</b></span>
+        <span class="badge badge-server" data-testid="server-status-badge">Mock server 连接中…</span>
+      </div>
+    </header>
+
+    <nav class="main-nav" data-testid="main-nav" aria-label="主导航">
+      <a href="#/shelf" data-route="shelf">书架</a>
+      <a href="#/read/tech" data-route="tech">科技阅读</a>
+      <a href="#/read/literature" data-route="literature">文学阅读</a>
+      <a href="#/read/history" data-route="history">历史阅读</a>
+      <a href="#/lazy-error" data-route="lazy-error" class="nav-active">延迟路由加载错误恢复</a>
+    </nav>
+
+    <main class="layout">
+      <aside class="side-col">
+        <section class="card prefs-card" data-testid="prefs-form" aria-label="阅读偏好表单">
+          <h2>阅读偏好表单</h2>
+          <p class="card-hint">这些状态属于当前页面，切换路由、取消加载、重试模块都不会清空。</p>
+
+          <label class="field" for="pref-font-size"><span>字号</span>
+            <select id="pref-font-size" data-testid="font-size">
+              <option value="16">16px</option>
+              <option value="18">18px</option>
+              <option value="20" selected>20px</option>
+              <option value="22">22px</option>
+              <option value="24">24px</option>
+            </select>
+          </label>
+
+          <label class="field" for="pref-theme"><span>主题</span>
+            <select id="pref-theme" data-testid="theme">
+              <option value="dark" selected>深色</option>
+              <option value="light">浅色</option>
+            </select>
+          </label>
+
+          <label class="field" for="pref-line-height"><span>行距</span>
+            <select id="pref-line-height" data-testid="line-height">
+              <option value="1.4">紧凑 1.4</option>
+              <option value="1.6">适中 1.6</option>
+              <option value="1.8" selected>舒适 1.8</option>
+              <option value="2.0">宽松 2.0</option>
+            </select>
+          </label>
+
+          <label class="field" for="pref-book"><span>当前选择的书</span>
+            <select id="pref-book" data-testid="book">
+              <option value="tech">《科技前沿》</option>
+              <option value="literature">《文学选集》</option>
+              <option value="history" selected>《历史长卷》</option>
+            </select>
+          </label>
+
+          <label class="field" for="pref-category"><span>阅读分类</span>
+            <select id="pref-category" data-testid="category">
+              <option value="tech" selected>科技</option>
+              <option value="literature">文学</option>
+              <option value="history">历史</option>
+            </select>
+          </label>
+
+          <label class="field" for="pref-note"><span>阅读批注</span>
+            <textarea id="pref-note" data-testid="note" rows="3" maxlength="120">保留批注-UID5-0034</textarea>
+          </label>
+
+          <label class="field checkbox-field" for="pref-keep-scroll">
+            <input type="checkbox" id="pref-keep-scroll" data-testid="keep-scroll" checked>
+            <span>记住滚动位置</span>
+          </label>
+
+          <div class="prefs-summary" id="prefs-summary" data-testid="prefs-summary" aria-live="polite"></div>
+          <button type="button" class="btn btn-ghost btn-block" id="reset-prefs" data-testid="reset-prefs">重置阅读偏好</button>
+        </section>
+
+        <section class="card ledger-card" aria-label="请求返回顺序">
+          <h2>请求返回顺序</h2>
+          <p class="card-hint">Go mock server 按到达顺序编号，请求与返回一一可核对。</p>
+          <div id="ledger-panel" data-testid="ledger-panel"></div>
+        </section>
+      </aside>
+
+      <section class="content-col" id="view-root" data-testid="view-root" aria-live="polite"></section>
+    </main>
+
+    <footer class="app-footer">
+      Go mock server 保持请求与返回顺序一致 · 前端核心逻辑附带 Node 测试 · 浏览器端到端见
+      <code>tools/e2e-lazy-route.mjs</code>
+    </footer>
+  </div>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
