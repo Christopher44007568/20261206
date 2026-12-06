@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Web Animations 时间线控制器</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main>
+    <h1>Web Animations 时间线控制器</h1>
+
+    <section class="controls" aria-label="时间线传输控制">
+      <button id="btn-play">播放</button>
+      <button id="btn-pause">暂停</button>
+      <button id="btn-cancel">取消</button>
+      <label>定位
+        <input id="seek" type="range" min="0" max="6000" step="50" value="0" />
+      </label>
+      <label>倍速
+        <select id="rate">
+          <option value="0.5">0.5x</option>
+          <option value="1" selected>1x</option>
+          <option value="2">2x</option>
+          <option value="4">4x</option>
+        </select>
+      </label>
+      <button id="btn-reduced">模拟减少动态效果</button>
+    </section>
+
+    <section class="controls" aria-label="版本控制">
+      <label>恢复版本
+        <select id="restore-version"></select>
+      </label>
+      <button id="btn-inspect">识别之后新增修改</button>
+      <button id="btn-restore">恢复旧版</button>
+    </section>
+
+    <section class="stage" id="stage" aria-label="动画舞台">
+      <div class="card" id="card-a">卡片 A</div>
+      <div class="card" id="card-b">卡片 B</div>
+      <div class="card" id="card-c">卡片 C</div>
+    </section>
+
+    <section class="status">
+      <h2>状态</h2>
+      <dl id="status"></dl>
+    </section>
+
+    <section class="log">
+      <h2>业务结果（已确认，取消后保留）</h2>
+      <ul id="business-log"></ul>
+      <h2>版本历史</h2>
+      <ul id="history-log"></ul>
+    </section>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
