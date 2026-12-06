@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>审阅路由面包屑联动</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <h1>审阅路由面包屑联动</h1>
+    <nav id="breadcrumb" aria-label="面包屑"></nav>
+  </header>
+  <div id="notice" class="notice hidden" role="status"></div>
+  <main id="view"></main>
+  <aside id="queue-panel" class="hidden">
+    <h2>可恢复队列</h2>
+    <ul id="queue-list"></ul>
+  </aside>
+  <script src="/app.js"></script>
+</body>
+</html>
