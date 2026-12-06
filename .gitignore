@@ -1,0 +1,7 @@
+/xfcd
+/xfcd-*
+*.test
+*.out
+node_modules/
+tests/node_modules/
+.DS_Store

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>跨字段矛盾检测器 · 日期 / 数值 / 选项 / 附件</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%232f54eb'/%3E%3Cpath d='M28 30h44M50 30v44M30 74h40' stroke='white' stroke-width='8' stroke-linecap='round' fill='none'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">⚖</div>
+      <div>
+        <h1>跨字段矛盾检测器</h1>
+        <p class="subtitle">比较日期范围 · 数值依赖 · 选项组合 · 附件引用，逐条说明双方来源</p>
+      </div>
+    </div>
+    <div class="health-pill" id="healthPill" data-testid="health-pill">引擎连接中…</div>
+  </header>
+
+  <section class="toolbar" aria-label="检测工具栏">
+    <div class="tool-group">
+      <label for="boundaryCaseSelect" class="tool-label">Go 测试端点边界数据</label>
+      <select id="boundaryCaseSelect" data-testid="boundary-case-select"></select>
+      <button type="button" class="btn btn-secondary" id="loadBoundaryBtn" data-testid="load-boundary-btn">载入边界数据</button>
+    </div>
+    <div class="tool-group">
+      <label for="delayMs" class="tool-label">任务延迟(ms)</label>
+      <input id="delayMs" type="number" min="0" max="10000" step="100" value="800" data-testid="delay-ms" />
+      <button type="button" class="btn btn-primary" id="detectBtn" data-testid="detect-btn">开始跨字段矛盾检测</button>
+      <span class="run-status" id="runStatus" data-testid="run-status" role="status"></span>
+    </div>
+  </section>
+
+  <nav class="tabs" role="tablist" aria-label="工作区页面选择">
+    <button type="button" class="tab-btn active" role="tab" data-tab="overview" data-testid="tab-overview">
+      矛盾总览 <span class="tab-badge" id="tabBadgeOverview" data-testid="tab-badge-overview">0</span>
+    </button>
+    <button type="button" class="tab-btn" role="tab" data-tab="form" data-testid="tab-form">字段工作区</button>
+    <button type="button" class="tab-btn" role="tab" data-tab="history" data-testid="tab-history">
+      检测历史 <span class="tab-badge" id="tabBadgeHistory" data-testid="tab-badge-history">0</span>
+    </button>
+    <button type="button" class="tab-btn" role="tab" data-tab="ignored" data-testid="tab-ignored">
+      已忽略 · 可恢复 <span class="tab-badge badge-warn" id="tabBadgeIgnored" data-testid="tab-badge-ignored">0</span>
+    </button>
+  </nav>
+
+  <main class="content">
+    <section class="panel active" id="panel-overview" role="tabpanel" data-panel="overview" data-testid="panel-overview">
+      <div class="summary-grid" id="summaryCards" data-testid="summary-cards"></div>
+      <div class="conclusion-bar" id="conclusionBar" data-testid="conclusion-bar"></div>
+      <div class="filter-bar">
+        <div class="filter-chips" id="filterChips" role="group" aria-label="按冲突类型筛选">
+          <button type="button" class="chip active" data-filter="all">全部</button>
+          <button type="button" class="chip" data-filter="date">日期范围</button>
+          <button type="button" class="chip" data-filter="number">数值依赖</button>
+          <button type="button" class="chip" data-filter="option">选项组合</button>
+          <button type="button" class="chip" data-filter="attachment">附件引用</button>
+        </div>
+        <label class="toggle-line">
+          <input type="checkbox" id="hiddenToggle" checked data-testid="hidden-toggle" />
+          显示隐藏分区矛盾（始终计入总览）
+        </label>
+      </div>
+      <div class="conflict-list" id="conflictList" data-testid="conflict-list"></div>
+      <div class="empty-state" id="overviewEmpty" hidden data-testid="overview-empty">
+        <div class="empty-icon">✓</div>
+        <p>当前筛选下没有矛盾。</p>
+      </div>
+      <div class="ignored-overview" id="ignoredOverview"></div>
+    </section>
+
+    <section class="panel" id="panel-form" role="tabpanel" data-panel="form" data-testid="panel-form" hidden>
+      <div class="panel-hint">
+        直接修改字段值即触发受影响冲突重算；提交编辑会让该字段版本 +1。隐藏分区字段同样参与检测，可用每张卡片的「定位来源字段」跳转。
+      </div>
+      <h2 class="doc-title" id="documentTitle" data-testid="document-title"></h2>
+      <div class="form-sections" id="formSections" data-testid="form-sections"></div>
+    </section>
+
+    <section class="panel" id="panel-history" role="tabpanel" data-panel="history" data-testid="panel-history" hidden>
+      <div class="panel-hint">
+        取消的检测任务其迟到/过期结果只保存在这里并标记为「过期」；总览始终以最近一次「确认为结论」的检测结果为准。
+      </div>
+      <div class="conclusion-card" id="conclusionCard" data-testid="conclusion-card"></div>
+      <h2 class="section-heading">检测任务历史</h2>
+      <div class="job-list" id="jobList" data-testid="job-list"></div>
+    </section>
+
+    <section class="panel" id="panel-ignored" role="tabpanel" data-panel="ignored" data-testid="panel-ignored" hidden>
+      <div class="panel-hint">忽略冲突必须填写理由；所有忽略记录都可在此恢复，恢复后冲突重新进入总览。</div>
+      <div class="ignored-list" id="ignoredList" data-testid="ignored-list"></div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="reasonModal" hidden data-testid="reason-modal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="reasonModalTitle">
+      <h3 id="reasonModalTitle">忽略冲突并记录理由</h3>
+      <p class="modal-context" id="reasonModalContext"></p>
+      <textarea id="reasonInput" rows="4" maxlength="200" placeholder="请填写忽略理由（必填，将随记录保留并可恢复）" data-testid="reason-input"></textarea>
+      <p class="form-error" id="reasonError" data-testid="reason-error"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="reasonCancelBtn" data-testid="reason-cancel">取消</button>
+        <button type="button" class="btn btn-danger" id="reasonOkBtn" data-testid="reason-ok">确认忽略</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toasts" data-testid="toast-container" aria-live="polite"></div>
+  <script src="app.js" defer></script>
+</body>
+</html>
