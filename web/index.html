@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>表单工作台 · 只读浏览与编辑</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-block">
+        <div class="brand-mark" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+        <div>
+          <div class="eyebrow">FORM REVIEW DESK</div>
+          <h1>准入审核工作台</h1>
+        </div>
+      </div>
+      <div class="topbar-meta">
+        <div class="connection-state" id="connectionState">
+          <span class="connection-dot"></span>
+          <span>正在连接本地服务</span>
+        </div>
+        <div class="session-chip" id="sessionChip">独立会话</div>
+      </div>
+    </header>
+
+    <div class="mode-strip" id="modeStrip" aria-live="polite"></div>
+
+    <main class="workspace">
+      <aside class="records-pane" aria-label="记录列表">
+        <div class="pane-heading">
+          <div>
+            <div class="eyebrow">APPLICATIONS</div>
+            <h2>申请记录</h2>
+          </div>
+          <span class="count-badge" id="recordCount">—</span>
+        </div>
+        <div class="filter-panel">
+          <label class="search-field">
+            <span class="search-icon" aria-hidden="true"></span>
+            <input id="filterQuery" type="search" placeholder="搜索企业、编号、联系人" autocomplete="off">
+          </label>
+          <div class="filter-grid">
+            <label>
+              <span>地区</span>
+              <select id="filterRegion">
+                <option value="">全部地区</option>
+              </select>
+            </label>
+            <label>
+              <span>类型</span>
+              <select id="filterCategory">
+                <option value="">全部类型</option>
+              </select>
+            </label>
+            <label>
+              <span>状态</span>
+              <select id="filterStatus">
+                <option value="">全部状态</option>
+              </select>
+            </label>
+            <label class="switch-filter">
+              <input id="filterPending" type="checkbox">
+              <span class="switch-track"></span>
+              <span>仅看待处理</span>
+            </label>
+          </div>
+        </div>
+        <div class="record-list" id="recordList">
+          <div class="list-skeleton"><span></span><span></span><span></span></div>
+        </div>
+        <div class="selection-note" id="selectionNote" hidden></div>
+      </aside>
+
+      <section class="form-pane" aria-label="表单内容">
+        <div id="formHeader"></div>
+        <div id="conflictRegion"></div>
+        <div class="form-surface" id="formContent">
+          <div class="form-loading">
+            <span class="loading-orbit"></span>
+            <p>正在读取服务端快照</p>
+          </div>
+        </div>
+      </section>
+
+      <aside class="pending-pane" aria-label="待处理区">
+        <div class="pane-heading pending-heading">
+          <div>
+            <div class="eyebrow">REVIEW QUEUE</div>
+            <h2>待处理区</h2>
+          </div>
+          <span class="count-badge warning" id="pendingCount">—</span>
+        </div>
+        <p class="pending-intro">缺少必填或依赖字段的记录会进入这里。只读浏览只展示服务端原值，不补造默认值。</p>
+        <div class="pending-list" id="pendingList"></div>
+        <div class="pending-legend">
+          <span class="legend-dot dependency"></span> 依赖缺失
+          <span class="legend-dot required"></span> 必填缺失
+        </div>
+      </aside>
+    </main>
+
+    <footer class="app-footer">
+      <span>本地服务 · 逐字段版本控制 · 草稿仅保存在当前标签页</span>
+      <span id="footerRevision">—</span>
+    </footer>
+  </div>
+
+  <div class="toast-region" id="toastRegion" aria-live="assertive"></div>
+
+  <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+  <aside class="evidence-drawer" id="evidenceDrawer" hidden aria-labelledby="evidenceTitle">
+    <div class="drawer-topline"></div>
+    <button class="icon-button drawer-close" id="evidenceClose" aria-label="关闭错误依据">×</button>
+    <div class="eyebrow">VALIDATION EVIDENCE</div>
+    <h3 id="evidenceTitle">错误依据</h3>
+    <div id="evidenceBody"></div>
+  </aside>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
