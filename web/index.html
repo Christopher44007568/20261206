@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>前端定时器清理向导</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">⏱</div>
+          <div>
+            <h1>前端定时器清理向导</h1>
+            <p>跟踪 interval、timeout、requestAnimationFrame 的创建位置、所属组件与预期清理点</p>
+          </div>
+        </div>
+        <div class="server-badge" id="server-badge" data-state="unknown">
+          <span class="status-dot"></span>
+          <span id="service-status-text">Mock 连接中…</span>
+        </div>
+      </header>
+
+      <section class="toolbar card" aria-label="演练控制">
+        <div class="toolbar-group">
+          <button id="btn-rerun-detect" class="btn primary" type="button" data-testid="rerun-detect">重新运行检测</button>
+          <button id="btn-unmount-all" class="btn warn" type="button" data-testid="unmount-all">卸载全部组件</button>
+          <button id="btn-reset-scenario" class="btn" type="button" data-testid="reset-scenario">重置演练场景</button>
+        </div>
+        <div class="toolbar-group">
+          <button id="btn-retry-failed" class="btn success" type="button" data-testid="retry-failed">
+            重试失败分支 <span id="retry-failed-count" class="count-badge">0</span>
+          </button>
+        </div>
+        <div class="api-base" id="api-base">API：等待初始化</div>
+      </section>
+
+      <div id="banner" class="banner hidden" role="status" aria-live="polite" data-testid="banner"></div>
+
+      <section class="stats-grid" aria-label="统计">
+        <article class="stat card">
+          <span class="stat-label">追踪记录</span>
+          <strong id="stat-total" data-testid="stat-total">0</strong>
+        </article>
+        <article class="stat card danger">
+          <span class="stat-label">卸载后残留</span>
+          <strong id="stat-active" data-testid="stat-active">0</strong>
+        </article>
+        <article class="stat card warn">
+          <span class="stat-label">外部持有待确认</span>
+          <strong id="stat-external" data-testid="stat-external">0</strong>
+        </article>
+        <article class="stat card success">
+          <span class="stat-label">已清理</span>
+          <strong id="stat-cleaned" data-testid="stat-cleaned">0</strong>
+        </article>
+        <article class="stat card danger">
+          <span class="stat-label">失败分支</span>
+          <strong id="stat-failed" data-testid="stat-failed">0</strong>
+        </article>
+        <article class="stat card success">
+          <span class="stat-label">成功审计</span>
+          <strong id="stat-audit-success" data-testid="stat-audit-success">0</strong>
+        </article>
+      </section>
+
+      <main class="layout">
+        <div class="main-column">
+          <section class="card wizard-card" id="pinned-panel" data-testid="pinned-panel">
+            <div class="card-head">
+              <h2>固定定时器 · 逐步清理</h2>
+              <span class="hint">固定一个任务后聚焦清理；每次操作后重新运行检测</span>
+            </div>
+            <div id="pinned-content" class="pinned-empty" data-testid="pinned-content">
+              尚未固定定时器。请在下方定时器列表点击“固定”。
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <h2>定时器清单</h2>
+              <span class="hint" id="detection-time">尚未检测</span>
+            </div>
+            <div id="detection-summary" class="detection-summary" data-testid="detection-summary"></div>
+            <div id="timer-list" class="timer-list" data-testid="timer-list"></div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <h2>组件与生命周期</h2>
+              <span class="hint">组件卸载后禁止重建遗漏定时器</span>
+            </div>
+            <div id="component-list" class="component-list" data-testid="component-list"></div>
+          </section>
+        </div>
+
+        <aside class="side-column">
+          <section class="card mock-card">
+            <div class="card-head">
+              <h2>Go Mock 失败重试 / 回放</h2>
+              <button id="btn-refresh-script" class="btn small" type="button">刷新剧本</button>
+            </div>
+            <div id="mock-script" class="mock-script" data-testid="mock-script">正在读取固定剧本…</div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <h2>清理分支</h2>
+              <span class="hint">重试只补做 failed 分支</span>
+            </div>
+            <div id="branch-list" class="branch-list" data-testid="branch-list"></div>
+          </section>
+
+          <section class="card audit-card">
+            <div class="card-head">
+              <h2>定时器清理追踪记录</h2>
+              <span class="hint">成功与失败均保留</span>
+            </div>
+            <div id="restored-audit" class="restored-audit hidden" data-testid="restored-audit"></div>
+            <div id="audit-log" class="audit-log" data-testid="audit-log"></div>
+          </section>
+        </aside>
+      </main>
+
+      <footer class="footer">
+        <span>Timer Cleanup Wizard · ESM 核心 + Go 标准库 Mock · 本地独立运行</span>
+      </footer>
+    </div>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

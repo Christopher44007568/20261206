@@ -1,0 +1,10 @@
+# Go build artifacts
+/server/timer-cleanup-mock
+/timer-cleanup-mock
+*.test
+
+# Node
+node_modules/
+
+# Local verification outputs
+artifacts/browser/

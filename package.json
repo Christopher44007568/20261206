@@ -1,0 +1,19 @@
+{
+  "name": "frontend-timer-cleanup-wizard",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "前端定时器清理向导：追踪 interval/timeout/requestAnimationFrame 的创建位置与所属组件，卸载后列出残留任务，支持固定、确认、逐项清理、失败重试与 Go mock 回放。",
+  "scripts": {
+    "test": "node --test test/timer-tracker.test.mjs test/cleanup-workflow.test.mjs",
+    "test:core": "node --test test/timer-tracker.test.mjs test/cleanup-workflow.test.mjs",
+    "test:server": "node test/server_smoke.mjs",
+    "test:browser": "node test/browser_smoke.mjs",
+    "test:go": "mkdir -p \"$HOME/.cache/timer-cleanup-go-tmp\" \"$HOME/.cache/timer-cleanup-go-cache\" && cd server && GOTMPDIR=\"$HOME/.cache/timer-cleanup-go-tmp\" GOCACHE=\"$HOME/.cache/timer-cleanup-go-cache\" go test ./...",
+    "test:all": "npm run test:core && npm run test:go && npm run test:server && npm run test:browser",
+    "start:server": "mkdir -p \"$HOME/.cache/timer-cleanup-go-tmp\" && cd server && GOTMPDIR=\"$HOME/.cache/timer-cleanup-go-tmp\" go run . -web ../web -addr 127.0.0.1:18472"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
