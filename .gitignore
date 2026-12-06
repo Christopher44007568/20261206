@@ -1,0 +1,5 @@
+# Local Go build/test scratch space
+.tmp/
+
+# Demo journal output
+failcenter-demo/
