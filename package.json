@@ -1,0 +1,15 @@
+{
+  "name": "uid5-0042-cross-page-snapshot",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Cross-page selection snapshots with selective restore, invalid records, and resumable Go cross-page stages.",
+  "scripts": {
+    "check:js": "for f in web/js/*.js; do node --check \"$f\" || exit 1; done",
+    "test": "go test ./...",
+    "test:race": "go test -race -count=1 ./...",
+    "build": "go build -o .tmp/snapshot-workbench .",
+    "start": "go run .",
+    "smoke:browser": "node scripts/browser-smoke.mjs"
+  }
+}

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>跨页面选择快照工作台</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <h1>跨页面选择快照工作台</h1>
+        <p>保存跨页选中、排除项、筛选来源与环节检查点；比较后只恢复勾选差异。</p>
+      </div>
+      <div class="status-line">
+        <span id="api-version" class="badge muted">API</span>
+        <span id="server-status" class="badge warn">连接中</span>
+        <button id="btn-reset" type="button" class="btn ghost">重置演示</button>
+      </div>
+    </header>
+
+    <div id="flash" class="flash" role="status" aria-live="polite"></div>
+
+    <main class="layout">
+      <section class="panel records-panel">
+        <div class="panel-title-row">
+          <h2>1. 跨页面记录选择</h2>
+          <div id="selection-summary" class="selection-summary"></div>
+        </div>
+
+        <nav id="page-tabs" class="tabs" aria-label="页面切换">
+          <button type="button" class="tab active" data-page="all">全部页面</button>
+          <button type="button" class="tab" data-page="page-1">第一页</button>
+          <button type="button" class="tab" data-page="page-2">第二页</button>
+          <button type="button" class="tab" data-page="page-3">跨页专区</button>
+        </nav>
+
+        <form id="filter-form" class="filter-bar">
+          <label class="field">
+            <span>关键词</span>
+            <input id="filter-query" data-filter-key="query" type="search" placeholder="ID / 标题 / 标签" />
+          </label>
+          <label class="field">
+            <span>标签</span>
+            <select id="filter-tag" data-filter-key="tag">
+              <option value="">全部标签</option>
+              <option value="VIP">VIP</option>
+              <option value="个人">个人</option>
+              <option value="企业">企业</option>
+              <option value="优先">优先</option>
+              <option value="归档">归档</option>
+              <option value="跨页">跨页</option>
+              <option value="风险">风险</option>
+              <option value="旧数据">旧数据</option>
+            </select>
+          </label>
+          <label class="field source-field">
+            <span>筛选来源</span>
+            <input id="filter-source" data-filter-key="__source__" type="text" placeholder="filter-bar:manual" />
+          </label>
+          <button type="submit" class="btn primary">更新筛选</button>
+        </form>
+        <div id="filter-chips" class="chips"></div>
+
+        <div class="table-wrap">
+          <table class="record-table">
+            <thead>
+              <tr>
+                <th class="col-check">选择</th>
+                <th>记录</th>
+                <th>页面</th>
+                <th>标签</th>
+                <th>状态</th>
+                <th class="col-action">排除</th>
+              </tr>
+            </thead>
+            <tbody id="record-rows"></tbody>
+          </table>
+        </div>
+
+        <div class="save-row">
+          <input id="snapshot-name" type="text" placeholder="快照名称，例如：跨页恢复前" />
+          <label class="inline-check">
+            <input id="save-include-run" type="checkbox" checked />
+            保存跨页面环节检查点
+          </label>
+          <button id="btn-save-snapshot" type="button" class="btn primary">保存当前快照</button>
+        </div>
+      </section>
+
+      <aside class="side-column">
+        <section class="panel">
+          <h2>2. 快照比较与选择性恢复</h2>
+          <div class="compare-picker">
+            <label>
+              <span>基线 A</span>
+              <select id="compare-base"></select>
+            </label>
+            <button id="btn-swap" type="button" class="btn icon" title="交换比较方向">⇄</button>
+            <label>
+              <span>目标 B</span>
+              <select id="compare-target"></select>
+            </label>
+          </div>
+          <button id="btn-compare" type="button" class="btn primary wide">比较两个快照</button>
+          <div id="comparison" class="comparison empty-hint">选择两个快照后开始比较。</div>
+        </section>
+
+        <section class="panel invalid-panel">
+          <h2>失效清单</h2>
+          <div id="invalid-list" class="invalid-list"></div>
+        </section>
+
+        <section class="panel cross-panel">
+          <h2>3. 跨页面环节</h2>
+          <div class="cross-controls">
+            <button id="btn-empty-sample" type="button" class="btn">Go 空结果样例</button>
+            <button id="btn-run" type="button" class="btn primary">按当前选择运行</button>
+            <button id="btn-retry" type="button" class="btn">重试未完成步骤</button>
+          </div>
+          <div class="fault-controls">
+            <select id="fault-step" aria-label="故障步骤"></select>
+            <select id="fault-mode" aria-label="故障模式">
+              <option value="once">一次性失败</option>
+              <option value="persistent">持续失败</option>
+              <option value="clear">清除故障</option>
+            </select>
+            <button id="btn-fault" type="button" class="btn danger">注入/清除</button>
+          </div>
+          <div id="empty-sample" class="empty-sample" hidden></div>
+          <div id="render-metrics" class="render-metrics"></div>
+          <ol id="cross-step-list" class="step-list"></ol>
+          <div id="run-summary" class="run-summary"></div>
+          <button id="btn-resume-checkpoint" type="button" class="btn wide">应用勾选差异并续跑环节</button>
+        </section>
+
+        <section class="panel log-panel">
+          <h2>操作回执</h2>
+          <ul id="event-log" class="log-list"></ul>
+        </section>
+      </aside>
+    </main>
+
+    <script type="module" src="/js/app.js"></script>
+  </body>
+</html>
