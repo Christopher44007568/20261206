@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>跨步骤附件依赖 · 本地工作台</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="noise" aria-hidden="true"></div>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">A</span>
+      <span>
+        <strong>附件依赖工作台</strong>
+        <small>跨步骤表单 · 本地处理</small>
+      </span>
+    </div>
+    <div class="service-state" id="serviceState" data-state="loading">
+      <span class="pulse"></span>
+      <span id="serviceLabel">连接本地服务…</span>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="launch" id="launchPanel">
+      <div class="launch-copy">
+        <p class="eyebrow">有序写入 · 精确失效 · 可恢复删除</p>
+        <h1>换一张附件，<br>不必重填整张表。</h1>
+        <p class="launch-lead">
+          系统会先找出引用附件的结论与最终确认，只重开相关部分。
+          未引用它的步骤内容、复核备注和确认人信息都会保留。
+        </p>
+        <button class="button primary large" id="enterButton" type="button">
+          <span>进入跨步骤流程</span>
+          <span class="arrow">→</span>
+        </button>
+        <div class="launch-error" id="launchError" role="alert" hidden></div>
+      </div>
+      <div class="launch-map" aria-label="跨步骤依赖示意">
+        <div class="map-node files">
+          <span class="map-index">03</span>
+          <strong>附件材料</strong>
+          <small>附件版本变化</small>
+        </div>
+        <div class="map-line"></div>
+        <div class="map-node review">
+          <span class="map-index">04</span>
+          <strong>材料结论</strong>
+          <small>仅引用项失效</small>
+        </div>
+        <div class="map-line"></div>
+        <div class="map-node confirm">
+          <span class="map-index">05</span>
+          <strong>最终确认</strong>
+          <small>重新签署</small>
+        </div>
+        <div class="map-caption">01–02 步骤保持原样</div>
+      </div>
+    </section>
+
+    <section class="workspace" id="workspace" hidden>
+      <header class="workspace-head">
+        <div>
+          <p class="eyebrow">申请流程</p>
+          <h1>跨步骤附件复核</h1>
+        </div>
+        <div class="workspace-actions">
+          <span class="revision-pill" id="revisionPill">修订 0</span>
+          <button class="button quiet" id="closeButton" type="button">关闭流程</button>
+        </div>
+      </header>
+
+      <div class="workspace-grid">
+        <nav class="step-nav" id="stepNav" aria-label="表单步骤"></nav>
+        <section class="step-card">
+          <header class="step-head">
+            <div>
+              <p class="step-kicker" id="stepKicker">步骤 01</p>
+              <h2 id="stepTitle">申请人信息</h2>
+            </div>
+            <span class="step-status" id="stepStatus"></span>
+          </header>
+          <div class="step-content" id="stepContent"></div>
+          <footer class="step-footer">
+            <button class="button quiet" id="prevButton" type="button">上一步</button>
+            <span class="save-hint" id="saveHint">修改后离开输入框即自动保存</span>
+            <button class="button secondary" id="nextButton" type="button">下一步</button>
+          </footer>
+        </section>
+        <aside class="session-panel">
+          <div class="session-card">
+            <span class="session-kicker">当前会话</span>
+            <div class="session-live">
+              <span class="pulse"></span>
+              <strong id="sessionStatus">已开启</strong>
+            </div>
+            <p id="sessionHint">请求与回包按到达顺序处理，服务端每次返回明确状态。</p>
+            <dl class="session-meta">
+              <div><dt>服务修订</dt><dd id="metaRevision">0</dd></div>
+              <div><dt>可恢复附件</dt><dd id="metaTrash">0</dd></div>
+              <div><dt>待复核</dt><dd id="metaPending">0</dd></div>
+            </dl>
+          </div>
+          <div class="activity-card">
+            <div class="activity-head">
+              <strong>最近状态</strong>
+              <span id="activityStatus">就绪</span>
+            </div>
+            <ol id="activityList" class="activity-list">
+              <li class="empty">等待操作</li>
+            </ol>
+          </div>
+          <p class="order-note">
+            同类操作重复发出时，关闭后的迟到回包会按会话代次丢弃，不写入界面。
+          </p>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-root" id="modalRoot" hidden></div>
+  <div class="toast-root" id="toastRoot" aria-live="polite"></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
