@@ -1,0 +1,4 @@
+.gotmp/
+*.test
+/fieldorch-server
+web/node_modules/

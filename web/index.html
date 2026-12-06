@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>字段依赖编排器 · 显隐/必填/计算/跳转</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">⚙</div>
+    <div>
+      <h1>字段依赖编排器</h1>
+      <p>条件显隐 · 条件必填 · 计算值 · 步骤跳转 · 循环闭合路径 · 迟到结果栅栏</p>
+    </div>
+  </div>
+  <div class="status-pills">
+    <span id="health-pill" class="pill pill-muted" data-testid="health-pill">服务检测中…</span>
+    <span id="schema-version" class="pill pill-muted" data-testid="schema-version">schema v-</span>
+    <button id="reset-btn" class="btn btn-ghost" data-testid="reset-btn">重置演示数据</button>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="主导航">
+  <button class="tab active" data-tab="runner" data-testid="tab-runner" role="tab">① 表单编排</button>
+  <button class="tab" data-tab="designer" data-testid="tab-designer" role="tab">② 规则编排与影响</button>
+  <button class="tab" data-tab="stage" data-testid="tab-stage" role="tab">③ 条件字段环节·竞态</button>
+  <button class="tab" data-tab="history" data-testid="tab-history" role="tab">④ 提交历史</button>
+</nav>
+
+<main>
+  <section id="tab-runner" class="tab-panel active" data-testid="panel-runner">
+    <div class="runner-layout">
+      <aside class="stepper" id="stepper" data-testid="stepper" aria-label="步骤"></aside>
+      <div class="form-card">
+        <div class="form-head">
+          <h2 id="step-title" data-testid="step-title"></h2>
+          <p id="step-desc" class="muted"></p>
+        </div>
+        <form id="dynamic-form" data-testid="dynamic-form" novalidate></form>
+        <div class="jump-banner" id="jump-banner" data-testid="jump-banner" hidden></div>
+        <div class="form-actions">
+          <button type="button" id="prev-step" class="btn btn-ghost" data-testid="prev-step">上一步</button>
+          <span class="spacer"></span>
+          <button type="button" id="submit-form" class="btn btn-secondary" data-testid="submit-form">提交答案</button>
+          <button type="button" id="next-step" class="btn btn-primary" data-testid="next-step">下一步</button>
+        </div>
+      </div>
+      <aside class="eval-panel">
+        <h3>实时编排裁决</h3>
+        <div id="eval-summary" class="eval-summary" data-testid="eval-summary"></div>
+        <h3>依赖图</h3>
+        <div id="mini-graph" class="mini-graph" data-testid="mini-graph"></div>
+      </aside>
+    </div>
+  </section>
+
+  <section id="tab-designer" class="tab-panel" data-testid="panel-designer" hidden>
+    <div class="designer-layout">
+      <div class="card">
+        <div class="card-head">
+          <h2>字段与规则清单</h2>
+          <button class="btn btn-danger-ghost" id="cycle-demo-btn" data-testid="cycle-demo-btn">注入循环依赖演示</button>
+        </div>
+        <div id="schema-overview" data-testid="schema-overview"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>新增规则</h2></div>
+        <form id="add-rule-form" class="rule-form" data-testid="add-rule-form">
+          <label>类型
+            <select id="new-rule-kind" data-testid="new-rule-kind">
+              <option value="visibility">条件显隐 visibility</option>
+              <option value="required">条件必填 required</option>
+              <option value="compute">计算值 compute</option>
+              <option value="jump">步骤跳转 jump</option>
+            </select>
+          </label>
+          <label id="target-label">目标字段
+            <select id="new-rule-target" data-testid="new-rule-target"></select>
+          </label>
+          <label id="from-step-label" hidden>来源步骤
+            <select id="new-rule-from" data-testid="new-rule-from"></select>
+          </label>
+          <label id="to-step-label" hidden>跳转目标步骤
+            <select id="new-rule-to" data-testid="new-rule-to"></select>
+          </label>
+          <label id="when-label">条件表达式 when
+            <input id="new-rule-when" data-testid="new-rule-when" placeholder="如 form_type == 'team' && amount >= 1000">
+          </label>
+          <label id="formula-label" hidden>计算公式 formula
+            <input id="new-rule-formula" data-testid="new-rule-formula" placeholder="如 amount * tax_rate / 100">
+          </label>
+          <label>说明
+            <input id="new-rule-note" data-testid="new-rule-note" placeholder="规则备注（可选）">
+          </label>
+          <button type="submit" class="btn btn-primary" data-testid="add-rule-submit">分析并暂存规则</button>
+        </form>
+        <h3>依赖图视图</h3>
+        <div id="graph-view" class="graph-view" data-testid="graph-view"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-stage" class="tab-panel" data-testid="panel-stage" hidden>
+    <div class="card">
+      <h2>条件字段环节 · 远端数据竞态实验室</h2>
+      <p class="muted">替换对象或调整筛选会推进代际；旧请求迟到时由栅栏丢弃，绝不覆盖未提交草稿；缺前置项 / 无数据返回明确状态，不伪造默认值与成功值。</p>
+      <div class="stage-controls">
+        <label>业务对象（替换对象）
+          <select id="race-object" data-testid="race-object"></select>
+        </label>
+        <label>筛选关键字（调整筛选）
+          <input id="race-filter" data-testid="race-filter" placeholder="如：包 / 设备 / 服务">
+        </label>
+        <label>区域前置
+          <select id="race-region" data-testid="race-region"></select>
+        </label>
+        <label>本次延迟 ms
+          <input id="race-delay" type="number" value="120" min="0" max="3000" data-testid="race-delay">
+        </label>
+        <button class="btn btn-primary" id="race-fetch" data-testid="race-fetch">发起请求</button>
+        <button class="btn btn-warn" id="race-demo" data-testid="race-demo">一键演乱序迟到</button>
+        <button class="btn btn-ghost" id="race-clear-log" data-testid="race-clear-log">清空日志</button>
+      </div>
+      <div class="stage-slot">
+        <div class="stage-status-row">
+          <span class="pill pill-muted" id="stage-status" data-testid="stage-status">idle</span>
+          <span id="stage-message" class="stage-message" data-testid="stage-message"></span>
+        </div>
+        <label class="field-label" for="stage-draft-select">条件字段草稿值（未提交内容，受栅栏保护）</label>
+        <select id="stage-draft-select" class="input" data-testid="stage-draft-select"></select>
+        <div class="draft-protect" id="stage-draft-value" data-testid="stage-draft-value">草稿：（空）</div>
+        <div class="stage-options" id="stage-options" data-testid="stage-options"></div>
+      </div>
+      <h3>事件流</h3>
+      <ol class="event-log" id="stage-event-log" data-testid="stage-event-log"></ol>
+      <h3>Go 服务端确定性竞态轨迹</h3>
+      <button class="btn btn-ghost" id="race-trace-btn" data-testid="race-trace-btn">拉取 race-trace</button>
+      <pre class="trace-pre" id="race-trace" data-testid="race-trace">尚未拉取</pre>
+    </div>
+  </section>
+
+  <section id="tab-history" class="tab-panel" data-testid="panel-history" hidden>
+    <div class="card">
+      <div class="card-head">
+        <h2>已提交历史答案（append-only；删除字段只解除引用，不删历史答案）</h2>
+        <button class="btn btn-ghost" id="refresh-history" data-testid="refresh-history">刷新</button>
+      </div>
+      <div id="history-list" data-testid="history-list"></div>
+    </div>
+  </section>
+</main>
+
+<div class="modal-backdrop" id="impact-modal" data-testid="impact-modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="impact-title">
+    <div class="modal-head">
+      <h2 id="impact-title" data-testid="impact-title">变更影响确认</h2>
+      <button class="modal-close" id="impact-close" data-testid="impact-close" aria-label="关闭">×</button>
+    </div>
+    <div class="modal-body" id="impact-body" data-testid="impact-body"></div>
+    <div class="modal-foot">
+      <span class="muted" id="impact-draft-note" data-testid="impact-draft-note"></span>
+      <span class="spacer"></span>
+      <button class="btn btn-ghost" id="discard-change" data-testid="discard-change">放弃 · 恢复原状</button>
+      <button class="btn btn-primary" id="confirm-change" data-testid="confirm-change">确认应用变更</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" data-testid="toast" hidden></div>
+
+<script src="/js/api.js"></script>
+<script src="/js/store.js"></script>
+<script src="/js/stage.js"></script>
+<script src="/js/runner.js"></script>
+<script src="/js/designer.js"></script>
+<script src="/js/history.js"></script>
+<script src="/js/app.js"></script>
+</body>
+</html>
