@@ -1,0 +1,6 @@
+# Go build artifacts
+/batchtx
+/batch-tx
+/batchtx-*
+*.test
+/vendor/

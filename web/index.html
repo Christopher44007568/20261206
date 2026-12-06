@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>批量编辑事务控制 · 选择-校验-部分失败-提交同一流程</title>
+  <link rel="stylesheet" href="/style.css" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">BTX</span>
+      <div class="brand-text">
+        <h1>批量编辑事务控制</h1>
+        <p>选择目标 · 逐项校验预演 · 部分失败只留失败项 · 修正后继续原事务 · 原子提交</p>
+      </div>
+    </div>
+    <div class="top-controls">
+      <span class="contract-badge" id="contractBadge">batch-tx/1.0</span>
+      <span class="health" id="healthDot"><i></i><span id="healthText">后端连接中…</span></span>
+      <label class="scenario-picker">
+        <span>联调场景</span>
+        <select id="scenarioSelect" aria-label="切换联调场景"></select>
+      </label>
+      <button class="btn ghost" id="demoEditsBtn" type="button">填入演示修改</button>
+      <button class="btn ghost" id="importLegacyBtn" type="button">导入旧批次</button>
+      <button class="btn ghost" id="replayArchiveBtn" type="button">重放归档</button>
+      <button class="btn ghost" id="resetBtn" type="button">重置环境</button>
+    </div>
+  </header>
+
+  <nav class="stepper" id="stepper" aria-label="同一事务流程步骤"></nav>
+
+  <main class="page" id="page">
+    <div class="layout mode-split" id="layout">
+      <section class="card view-table" id="tableCard" aria-label="记录表格视图（视图 A）">
+        <div class="card-head">
+          <h2><span class="view-index">视图 A</span> 记录编辑 · 选择目标</h2>
+          <div class="view-toggle" role="tablist" aria-label="视图布局">
+            <button type="button" data-mode="split" class="active">双栏同步</button>
+            <button type="button" data-mode="table">仅表格</button>
+            <button type="button" data-mode="flow">仅流程</button>
+          </div>
+        </div>
+        <div class="toolbar" id="tableToolbar"></div>
+        <div class="table-scroll">
+          <table class="record-table" id="recordTable">
+            <thead id="recordHead"></thead>
+            <tbody id="recordBody"></tbody>
+          </table>
+        </div>
+        <p class="table-note" id="tableNote"></p>
+      </section>
+
+      <aside class="flow-column">
+        <section class="card" id="fixCard" hidden>
+          <div class="card-head"><h2><span class="view-index warn">修正清单</span> 部分失败 · 只保留失败项</h2></div>
+          <div id="fixPanel"></div>
+        </section>
+        <section class="card" id="flowCard" aria-label="事务流程视图（视图 B）">
+          <div class="card-head"><h2><span class="view-index">视图 B</span> 事务流程 · 同一任务号</h2></div>
+          <div id="flowPanel"></div>
+        </section>
+        <section class="card sync-card" id="syncCard"></section>
+        <section class="card contract-card" id="contractCard"></section>
+        <section class="card script-card">
+          <div class="card-head"><h2>推荐演练路径</h2></div>
+          <ol class="script-list" id="scriptList"></ol>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" id="modalBox"></div>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>
