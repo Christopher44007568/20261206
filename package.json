@@ -1,0 +1,11 @@
+{
+  "name": "route-draft-manager",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test 'web/*.test.js'",
+    "test:go": "go -C mockserver test ./...",
+    "mock": "go -C mockserver run ."
+  }
+}
