@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>工作区状态审计面板</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>工作区状态审计</h1>
+      <p class="meta">
+        <span id="report-id"></span>
+        <span id="collected-at"></span>
+        <span id="fingerprint"></span>
+        <span id="duplicate-badge" class="badge hidden">重复结果（已去重，仅保留一份）</span>
+      </p>
+    </div>
+    <button id="refresh-btn" type="button">重新采集</button>
+  </header>
+
+  <main id="sections" class="sections"></main>
+
+  <div id="impact-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h2 id="modal-title">清理确认</h2>
+      <p class="modal-hint">清理该状态将影响以下页面：</p>
+      <ul id="modal-pages" class="page-list"></ul>
+      <p id="modal-extra" class="modal-extra"></p>
+      <div class="modal-actions">
+        <button id="modal-cancel" type="button">取消</button>
+        <button id="modal-confirm" type="button" class="danger">确认清理</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
