@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>嵌套路由弹窗 · 本地联调</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>嵌套路由弹窗演示</h1>
+    <div class="chaos">
+      <label>联调场景：</label>
+      <select id="chaos-scenario">
+        <option value="">正常</option>
+        <option value="timeout-once">首次保存超时（重试验证）</option>
+        <option value="fail-always">持续失败（查看原因）</option>
+      </select>
+      <span id="net-status" class="net-status"></span>
+    </div>
+  </header>
+  <main id="view" class="view"></main>
+  <div id="modal-root"></div>
+  <div id="toast-root" class="toast-root"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
