@@ -1,0 +1,241 @@
+{
+  "generatedAt": "2026-12-06T10:00:00+08:00",
+  "baseline": {
+    "checkout-core": "1.4.0",
+    "order-engine": "2.3.0",
+    "payment-gateway": "1.8.0",
+    "pricing-rules": "3.1.0",
+    "inventory-sync": "2.0.0",
+    "audit-log": "1.2.0",
+    "session-guard": "4.0.0"
+  },
+  "modules": [
+    {
+      "id": "checkout-core",
+      "name": "结算编排",
+      "subtitle": "Checkout Core",
+      "group": "交易链路",
+      "layer": 0,
+      "color": "mint",
+      "position": { "x": 50, "y": 8 },
+      "versions": [
+        {
+          "version": "1.4.0",
+          "businessNo": "CK-140-0612",
+          "published": "2026-11-02",
+          "summary": "当前基线：串行结算与稳定支付路由",
+          "dependencies": [
+            { "module": "order-engine", "constraint": "^2.3.0" },
+            { "module": "payment-gateway", "constraint": "^1.8.0" },
+            { "module": "pricing-rules", "constraint": "^3.1.0" }
+          ]
+        },
+        {
+          "version": "1.5.0",
+          "businessNo": "CK-150-0612",
+          "published": "2026-12-01",
+          "summary": "并行校验、价格快照与库存预占",
+          "dependencies": [
+            { "module": "order-engine", "constraint": "^2.4.0" },
+            { "module": "payment-gateway", "constraint": "^1.8.0" },
+            { "module": "pricing-rules", "constraint": "^3.2.0" },
+            { "module": "inventory-sync", "constraint": "^2.1.0" }
+          ]
+        },
+        {
+          "version": "1.6.0",
+          "businessNo": "CK-160-0612",
+          "published": "2026-12-05",
+          "summary": "灰度演练：要求尚未发布的订单引擎 2.5",
+          "dependencies": [
+            { "module": "order-engine", "constraint": "^2.5.0" },
+            { "module": "payment-gateway", "constraint": "^1.8.0" },
+            { "module": "pricing-rules", "constraint": "^3.2.0" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "order-engine",
+      "name": "订单引擎",
+      "subtitle": "Order Engine",
+      "group": "交易链路",
+      "layer": 1,
+      "color": "blue",
+      "position": { "x": 22, "y": 42 },
+      "versions": [
+        {
+          "version": "2.3.0",
+          "businessNo": "OR-230-0612",
+          "published": "2026-10-18",
+          "summary": "当前基线：订单状态机与幂等写入",
+          "dependencies": [
+            { "module": "pricing-rules", "constraint": "^3.1.0" },
+            { "module": "audit-log", "constraint": "^1.2.0" }
+          ]
+        },
+        {
+          "version": "2.4.0",
+          "businessNo": "OR-240-0612",
+          "published": "2026-11-26",
+          "summary": "批量订单快照与更细粒度的回滚标记",
+          "dependencies": [
+            { "module": "pricing-rules", "constraint": "^3.2.0" },
+            { "module": "audit-log", "constraint": "^1.2.0" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "payment-gateway",
+      "name": "支付网关",
+      "subtitle": "Payment Gateway",
+      "group": "交易链路",
+      "layer": 1,
+      "color": "amber",
+      "position": { "x": 50, "y": 42 },
+      "versions": [
+        {
+          "version": "1.8.0",
+          "businessNo": "PAY-180-0612",
+          "published": "2026-09-30",
+          "summary": "当前基线：双通道支付与超时补偿",
+          "dependencies": [
+            { "module": "audit-log", "constraint": "^1.2.0" }
+          ]
+        },
+        {
+          "version": "1.8.2",
+          "businessNo": "PAY-182-0612",
+          "published": "2026-11-21",
+          "summary": "修复重复回调，不改变依赖边界",
+          "dependencies": [
+            { "module": "audit-log", "constraint": "^1.2.0" }
+          ]
+        },
+        {
+          "version": "1.9.0",
+          "businessNo": "PAY-190-0612",
+          "published": "2026-12-04",
+          "summary": "灰度演练：要求审计日志 1.5，但样例缺失",
+          "dependencies": [
+            { "module": "audit-log", "constraint": "^1.5.0" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pricing-rules",
+      "name": "价格规则",
+      "subtitle": "Pricing Rules",
+      "group": "计价域",
+      "layer": 1,
+      "color": "violet",
+      "position": { "x": 78, "y": 42 },
+      "versions": [
+        {
+          "version": "3.1.0",
+          "businessNo": "PR-310-0612",
+          "published": "2026-10-08",
+          "summary": "当前基线：阶梯价与促销叠加",
+          "dependencies": [
+            { "module": "inventory-sync", "constraint": "^2.0.0" }
+          ]
+        },
+        {
+          "version": "3.2.0",
+          "businessNo": "PR-320-0612",
+          "published": "2026-11-28",
+          "summary": "价格快照与库存版本绑定",
+          "dependencies": [
+            { "module": "inventory-sync", "constraint": "^2.1.0" }
+          ]
+        },
+        {
+          "version": "3.2.1",
+          "businessNo": "PR-321-0612",
+          "published": "2026-12-03",
+          "summary": "修复并发场景下的快照复用",
+          "dependencies": [
+            { "module": "inventory-sync", "constraint": "^2.1.0" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "inventory-sync",
+      "name": "库存同步",
+      "subtitle": "Inventory Sync",
+      "group": "基础域",
+      "layer": 2,
+      "color": "teal",
+      "position": { "x": 35, "y": 76 },
+      "versions": [
+        {
+          "version": "2.0.0",
+          "businessNo": "INV-200-0612",
+          "published": "2026-08-16",
+          "summary": "当前基线：定时库存对齐",
+          "dependencies": []
+        },
+        {
+          "version": "2.1.0",
+          "businessNo": "INV-210-0612",
+          "published": "2026-11-19",
+          "summary": "预占库存与增量同步",
+          "dependencies": []
+        },
+        {
+          "version": "2.2.0",
+          "businessNo": "INV-220-0612",
+          "published": "2026-12-02",
+          "summary": "异步补偿与批量库存水位",
+          "dependencies": []
+        }
+      ]
+    },
+    {
+      "id": "audit-log",
+      "name": "审计日志",
+      "subtitle": "Audit Log",
+      "group": "基础域",
+      "layer": 2,
+      "color": "rose",
+      "position": { "x": 65, "y": 76 },
+      "versions": [
+        {
+          "version": "1.2.0",
+          "businessNo": "AUD-120-0612",
+          "published": "2026-09-12",
+          "summary": "当前基线：结构化审计事件",
+          "dependencies": []
+        },
+        {
+          "version": "1.3.0",
+          "businessNo": "AUD-130-0612",
+          "published": "2026-11-30",
+          "summary": "支持事务来源与批量回放",
+          "dependencies": []
+        }
+      ]
+    },
+    {
+      "id": "session-guard",
+      "name": "会话守卫",
+      "subtitle": "Session Guard",
+      "group": "独立模块",
+      "layer": 3,
+      "color": "slate",
+      "position": { "x": 88, "y": 8 },
+      "versions": [
+        {
+          "version": "4.0.0",
+          "businessNo": "SG-400-0612",
+          "published": "2026-07-22",
+          "summary": "当前基线：会话签名与防重放",
+          "dependencies": []
+        }
+      ]
+    }
+  ]
+}

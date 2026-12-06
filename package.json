@@ -1,0 +1,9 @@
+{
+  "name": "cache-atlas-local-cache-switcher",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Transactional browser local cache version switcher",
+  "scripts": {
+    "test": "node --test web/engine.test.mjs"
+  }
+}

@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="浏览器本地缓存版本切换器，演示依赖闭包预检、原子切换、失败回滚与来源审计。">
+  <title>Cache Atlas · 本地缓存版本切换器</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="ambient ambient-a"></div>
+  <div class="ambient ambient-b"></div>
+
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <span>CA</span>
+        </div>
+        <div>
+          <p class="eyebrow">LOCAL CACHE LAB / 2026.12</p>
+          <h1>Cache Atlas</h1>
+          <p class="brand-subtitle">浏览器本地缓存版本切换器</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span class="environment"><i></i> 本地样本</span>
+        <span class="storage-chip">localStorage</span>
+        <button id="resetBtn" class="btn btn-ghost" type="button">重置演示</button>
+      </div>
+    </header>
+
+    <div id="alertBanner" class="alert-banner" hidden></div>
+
+    <section class="intro">
+      <div class="intro-copy">
+        <p class="eyebrow">TRANSACTIONAL CACHE SWITCH</p>
+        <h2>版本切换，<br class="hero-break">必须是一次完整事实。</h2>
+        <p>先解析依赖闭包，再只替换受影响模块。所有写入先进入暂存区，依赖复验通过后一次性提交；失败即回到完整旧版本。</p>
+      </div>
+      <div class="invariant-grid" aria-label="切换安全约束">
+        <div class="invariant">
+          <span class="invariant-no">01</span>
+          <strong>活动缓存锁定</strong>
+          <p>执行中不暴露新旧混合版本。</p>
+        </div>
+        <div class="invariant">
+          <span class="invariant-no">02</span>
+          <strong>闭包完整复验</strong>
+          <p>任一约束不满足即阻断。</p>
+        </div>
+        <div class="invariant">
+          <span class="invariant-no">03</span>
+          <strong>来源不可丢失</strong>
+          <p>完成记录回滚后仍保留来源。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="metrics" aria-label="缓存指标">
+      <div class="metric">
+        <span class="metric-label">已装载模块</span>
+        <div><strong id="installedCount">—</strong><span class="metric-unit">modules</span></div>
+        <small id="baselineHint">读取本地样本中</small>
+      </div>
+      <div class="metric">
+        <span class="metric-label">依赖边</span>
+        <div><strong id="edgeCount">—</strong><span class="metric-unit">edges</span></div>
+        <small>跨版本联合依赖拓扑</small>
+      </div>
+      <div class="metric">
+        <span class="metric-label">事务状态</span>
+        <div class="metric-status"><i id="txDot"></i><strong id="txState">待机</strong></div>
+        <small id="txStateHint">活动缓存稳定</small>
+      </div>
+      <div class="metric">
+        <span class="metric-label">来源审计</span>
+        <div><strong id="auditCount">0</strong><span class="metric-unit">records</span></div>
+        <small>业务编号随记录保留</small>
+      </div>
+    </section>
+
+    <main class="workspace">
+      <section class="panel graph-panel">
+        <div class="panel-head">
+          <div>
+            <p class="kicker">DEPENDENCY MAP</p>
+            <h3>模块版本与依赖关系</h3>
+          </div>
+          <span class="chip chip-muted">点击模块选择切换目标</span>
+        </div>
+        <div class="graph-stage" id="graphStage">
+          <svg class="graph-edges" id="graphEdges" aria-hidden="true">
+            <defs>
+              <marker id="arrow-default" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="rgba(147, 170, 195, .45)"></path>
+              </marker>
+              <marker id="arrow-active" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#5ee0b4"></path>
+              </marker>
+            </defs>
+          </svg>
+          <div id="graphNodes" class="graph-nodes"></div>
+          <div id="graphEmpty" class="graph-empty" hidden>
+            <span>拓扑正在加载</span>
+          </div>
+        </div>
+        <div class="graph-legend">
+          <span><i class="legend-line"></i>当前依赖</span>
+          <span><i class="legend-line legend-active"></i>计划影响</span>
+          <span><i class="legend-node"></i>目标模块</span>
+          <span class="legend-note">箭头指向被依赖模块</span>
+        </div>
+      </section>
+
+      <aside class="panel switch-panel">
+        <div class="panel-head">
+          <div>
+            <p class="kicker">SAFE SWITCH</p>
+            <h3>版本切换预检</h3>
+          </div>
+          <span id="preflightBadge" class="badge badge-pending">分析中</span>
+        </div>
+
+        <div class="field">
+          <label for="targetSelect">目标模块</label>
+          <select id="targetSelect" aria-label="选择要切换的目标模块"></select>
+        </div>
+
+        <div class="field-label-row">
+          <label>目标版本</label>
+          <span id="versionCompare" class="compare-note">—</span>
+        </div>
+        <div id="versionOptions" class="version-options" role="radiogroup" aria-label="目标版本"></div>
+
+        <div id="planLoading" class="plan-loading">
+          <i></i><span>正在解析依赖闭包…</span>
+        </div>
+
+        <div id="planContent" hidden>
+          <div id="planSummary" class="plan-summary"></div>
+          <div class="section-label-row">
+            <span class="section-label">依赖闭包</span>
+            <span id="closureMeta" class="section-meta"></span>
+          </div>
+          <div id="closureList" class="closure-list"></div>
+          <div id="violationBox" class="violation-box" hidden></div>
+        </div>
+
+        <div class="switch-actions">
+          <button id="startSwitch" class="btn btn-primary" type="button" disabled>开始安全切换</button>
+          <p class="hint">活动缓存只在全部模块暂存且最终依赖复验通过后提交。</p>
+        </div>
+      </aside>
+    </main>
+
+    <section class="lower-grid">
+      <article class="panel audit-panel">
+        <div class="panel-head">
+          <div>
+            <p class="kicker">PROVENANCE LEDGER</p>
+            <h3>替换来源审计</h3>
+          </div>
+          <span class="chip chip-muted">回滚后仍保留</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>时间</th>
+                <th>模块</th>
+                <th>版本变化</th>
+                <th>业务编号 / 来源</th>
+                <th>结果</th>
+              </tr>
+            </thead>
+            <tbody id="auditRows"></tbody>
+          </table>
+          <div id="auditEmpty" class="empty-state">
+            <span class="empty-icon">◇</span>
+            <p>尚未发生模块替换</p>
+            <small>成功暂存的记录会在此保留来源，即使随后回滚。</small>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel event-panel">
+        <div class="panel-head">
+          <div>
+            <p class="kicker">TRANSACTION LOG</p>
+            <h3>本地事件</h3>
+          </div>
+          <span class="live-indicator"><i></i>LIVE</span>
+        </div>
+        <ol id="eventList" class="event-list"></ol>
+        <div class="stub-footnote">
+          <span>Go 接口桩</span>
+          <code>业务编号 → 样例 → 版本比较</code>
+        </div>
+      </article>
+    </section>
+
+    <footer class="footer">
+      <span>Cache Atlas · transactional local cache sample</span>
+      <span>安全不变量：不允许任何新旧混合运行态</span>
+    </footer>
+  </div>
+
+  <div id="switchOverlay" class="overlay" hidden>
+    <div class="overlay-backdrop"></div>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="txTitle">
+      <header class="modal-head">
+        <div>
+          <p class="kicker">ATOMIC SWITCH</p>
+          <h3 id="txTitle">事务执行</h3>
+        </div>
+        <div class="modal-head-actions">
+          <span id="txStatusBadge" class="badge badge-running">执行中</span>
+          <button id="txClose" class="icon-btn" type="button" aria-label="关闭" hidden>×</button>
+        </div>
+      </header>
+
+      <div id="txLive" class="tx-live">
+        <div class="tx-intro">
+          <div>
+            <p>活动缓存仍锁定在旧版本。</p>
+            <small>每个模块先写入暂存区；全部完成并通过依赖复验后，才一次性提交。</small>
+          </div>
+          <div class="tx-percent" id="txPercent">0%</div>
+        </div>
+        <div class="progress-track"><div id="txProgressBar" class="progress-bar"></div></div>
+        <div class="tx-meta">
+          <div><span>事务编号</span><code id="txId">—</code></div>
+          <div><span>目标</span><strong id="txTarget">—</strong></div>
+          <div><span>影响范围</span><strong id="txAffected">—</strong></div>
+          <div><span>暂存进度</span><strong id="txStepsDone">0 / 0</strong></div>
+        </div>
+        <div class="section-label-row">
+          <span class="section-label">受影响模块</span>
+          <span class="section-meta">依赖优先写入</span>
+        </div>
+        <div id="txSteps" class="tx-steps"></div>
+        <div id="txFailureAudit" class="tx-audit-note" hidden></div>
+        <div class="tx-actions">
+          <button id="failBtn" class="btn btn-danger-ghost" type="button">模拟写入失败</button>
+          <button id="cancelBtn" class="btn btn-ghost" type="button">取消切换</button>
+        </div>
+      </div>
+
+      <div id="txResult" class="tx-result" hidden></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden role="status"></div>
+
+  <script type="module" src="/app.mjs"></script>
+</body>
+</html>
