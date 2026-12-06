@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>导出预览器</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>导出预览器</h1>
+    <nav>
+      <button id="nav-preview" class="nav-btn active" type="button">预览</button>
+      <button id="nav-history" class="nav-btn" type="button">历史检查点</button>
+    </nav>
+  </header>
+
+  <main id="view-preview">
+    <section class="panel options">
+      <label>格式
+        <select id="opt-format">
+          <option value="html">HTML</option>
+          <option value="markdown">Markdown</option>
+          <option value="csv">CSV</option>
+          <option value="json">JSON</option>
+        </select>
+      </label>
+      <label>页范围
+        <input id="opt-page-from" type="number" min="1" max="12" value="1">
+        <span>至</span>
+        <input id="opt-page-to" type="number" min="1" max="12" value="1">
+      </label>
+      <label>表格标题
+        <input id="opt-title" type="text" value="边界数据导出" placeholder="导出预览">
+      </label>
+      <label>链接处理
+        <select id="opt-link-mode">
+          <option value="preserve">保留链接</option>
+          <option value="flatten">扁平化文本</option>
+          <option value="footnote">脚注引用</option>
+        </select>
+      </label>
+      <div class="actions">
+        <button id="btn-export" type="button" disabled>导出文件</button>
+        <button id="btn-cancel-export" type="button" disabled>取消导出</button>
+      </div>
+    </section>
+
+    <section class="panel status-panel">
+      <span id="status-version">版本: —</span>
+      <span id="status-msg" role="status"></span>
+      <span id="download-slot"></span>
+    </section>
+
+    <section class="panel preview-panel">
+      <h2>预览 <span id="preview-hint" class="hint"></span></h2>
+      <div id="preview-error" class="error-banner" hidden></div>
+      <div id="preview-root" class="preview-root"></div>
+    </section>
+
+    <section class="panel batch-panel">
+      <h2>批量预览</h2>
+      <p class="hint">每行一条：<code>记录ID 格式</code>（如 <code>1 html</code>）。同一记录出现矛盾配置会被拒绝而非静默合并。</p>
+      <textarea id="batch-input" rows="3" placeholder="1 html&#10;2 markdown"></textarea>
+      <button id="btn-batch" type="button">批量预览</button>
+      <div id="batch-result"></div>
+    </section>
+  </main>
+
+  <main id="view-history" hidden>
+    <section class="panel">
+      <h2>历史检查点</h2>
+      <ul id="history-list"></ul>
+      <p class="hint">返回检查点会恢复当时的配置与预览；离开预览页后，迟到的旧响应不会改写界面。</p>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
