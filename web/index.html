@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>错误详情分组器</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <h1>错误详情分组器</h1>
+    <div class="toolbar">
+      <label>场景
+        <select id="scenarioSelect"></select>
+      </label>
+      <label>业务编号
+        <input id="bizFilter" placeholder="如 ORD-1001，留空为全部" />
+      </label>
+      <button id="recomputeBtn">重新分组</button>
+      <button id="ingestBtn">模拟新异常上报</button>
+      <span id="scenarioDesc" class="muted"></span>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel" id="reportPanel">
+      <h2>重算报告</h2>
+      <div id="reportBody" class="muted">尚未执行分组。</div>
+    </section>
+
+    <div class="columns">
+      <section class="panel">
+        <h2>已固定分组 <span id="pinnedCount" class="badge"></span></h2>
+        <div id="pinnedList"></div>
+      </section>
+      <section class="panel">
+        <h2>未固定队列 <span id="unpinnedCount" class="badge"></span></h2>
+        <div class="batchbar">
+          <button id="batchBtn">批量处理选中</button>
+          <span class="muted">勾选未固定分组后执行</span>
+        </div>
+        <div id="unpinnedList"></div>
+      </section>
+    </div>
+
+    <section class="panel">
+      <h2>批处理结果（成功 / 失败独立展示，关闭重进后保留）</h2>
+      <div id="batchResults"></div>
+    </section>
+
+    <section class="panel">
+      <h2>本地复现记录</h2>
+      <div id="replayList" class="muted">暂无复现运行。</div>
+    </section>
+
+    <section class="panel">
+      <h2>原始错误记录（生产数据，只读）</h2>
+      <table id="errorTable">
+        <thead>
+          <tr><th>时间</th><th>业务编号</th><th>页面</th><th>组件</th><th>上报入口</th><th>消息</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+
+  <div id="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
