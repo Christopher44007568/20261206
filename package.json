@@ -1,0 +1,17 @@
+{
+  "name": "resource-fallback-orchestrator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "前端资源失败降级编排器：本地模拟脚本/样式/字体/图片失败，Go 测试端点提供版本契约与稳定顺序",
+  "scripts": {
+    "start": "go run .",
+    "test": "go test -count=1 ./... && npm run check:js",
+    "check:js": "for f in web/js/*.js; do node --check \"$f\" || exit 1; done",
+    "build:go": "go build ./...",
+    "test:go": "go test -count=1 ./...",
+    "vet:go": "go vet ./...",
+    "serve": "go run .",
+    "api:smoke": "node scripts/api-smoke.mjs",
+    "browser:smoke": "node scripts/browser-smoke.mjs"
+  }
+}

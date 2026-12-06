@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>前端资源失败降级编排器</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <style id="pv-style-stub"></style>
+  <style id="pv-font-stub"></style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">◈</div>
+    <div class="brand-text">
+      <h1>前端资源失败降级编排器</h1>
+      <p class="subtitle">本地模拟 <b>脚本 · 样式 · 字体 · 图片</b> 各自失败 ｜ 路径选择：<b>替代资源 / 静态占位 / 禁用功能</b> ｜ 全程不发起真实网络请求</p>
+    </div>
+  </div>
+  <div class="topbadges">
+    <span id="healthBadge" class="badge badge-unknown" data-testid="health-badge">Go 端点检测中…</span>
+    <span id="versionBadge" class="badge badge-version" data-testid="version-badge">响应版本 —</span>
+    <span id="netBadge" class="badge badge-net" data-testid="net-badge">资源真实网络请求 0</span>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="col col-console" aria-label="编排控制台">
+    <div class="panel" id="runPanel">
+      <div class="panel-head">
+        <h2>降级执行</h2>
+        <span class="panel-tag">Go 测试端点 · 每次执行签发新任务身份</span>
+      </div>
+      <div class="run-actions">
+        <button id="runBtn" class="btn btn-primary" type="button" data-testid="run-btn">▶ 执行资源失败降级</button>
+        <button id="recoverAllBtn" class="btn btn-ghost" type="button" data-testid="recover-all-btn">↺ 全部本地恢复</button>
+        <button id="resetBtn" class="btn btn-ghost" type="button" data-testid="reset-btn">重置演练</button>
+      </div>
+      <div id="taskIdentity" class="task-identity" data-state="idle" data-testid="task-identity">
+        <div class="ti-row"><span class="ti-label">当前任务身份</span><code id="currentTaskId" data-testid="current-task-id">未执行</code></div>
+        <div class="ti-row"><span class="ti-label">任务序号</span><code id="currentSeq">—</code></div>
+        <div class="ti-row"><span class="ti-label">响应版本</span><code id="currentRunVersion">—</code></div>
+        <div class="ti-row"><span class="ti-label">任务状态</span><span id="currentTaskState" data-testid="current-task-state">空闲</span></div>
+      </div>
+      <div class="scenario-row">
+        <button class="btn btn-small" type="button" data-scenario="all-four" data-testid="scenario-all-four">一键演练：四类全失败</button>
+        <button class="btn btn-small" type="button" data-scenario="rollback" data-testid="scenario-rollback">演练：替代失败回滚</button>
+        <button class="btn btn-small" type="button" data-scenario="stale" data-testid="scenario-stale">演练：连续执行防过期</button>
+      </div>
+    </div>
+
+    <div class="panel" id="priorityPanel">
+      <div class="panel-head">
+        <h2>失败优先级</h2>
+        <span class="panel-tag">调整只重算依赖功能</span>
+      </div>
+      <p class="hint">优先级决定多个资源同时失败时复合功能的裁决顺序。用 ↑ ↓ 调整顺序；调整在浏览器本地按依赖图重算，不创建任务、不发网络请求。</p>
+      <ol id="priorityList" class="priority-list" aria-label="失败优先级顺序" data-testid="priority-list"></ol>
+      <div id="recomputeReport" class="recompute-report" aria-live="polite" data-testid="recompute-report">尚未调整优先级；执行降级时将按依赖图全量裁决。</div>
+    </div>
+
+    <div class="panel" id="matrixPanel">
+      <div class="panel-head">
+        <h2>资源降级矩阵</h2>
+        <span class="panel-tag">4 类本地桩资源 · 稳定顺序</span>
+      </div>
+      <div id="resourceMatrix" class="resource-matrix" data-testid="resource-matrix"></div>
+    </div>
+  </section>
+
+  <section class="col col-preview" aria-label="预览与证据">
+    <div class="panel preview-panel">
+      <div class="panel-head">
+        <h2>预览页面（本地桩真实渲染）</h2>
+        <span class="panel-tag" id="previewModeTag" data-testid="preview-mode-tag">主资源正常</span>
+      </div>
+      <div class="pv-viewport">
+        <div class="pv-chrome" aria-hidden="true">
+          <span class="pv-dot pv-dot-r"></span><span class="pv-dot pv-dot-y"></span><span class="pv-dot pv-dot-g"></span>
+          <span class="pv-address">local://portal/index.html （本地桩，无外部请求）</span>
+        </div>
+        <div id="previewStage" class="pv-stage" data-testid="preview-stage">
+          <div class="pv-page" id="pvPage">
+            <header class="pv-header">
+              <div class="pv-brand">星岚工作台<span class="pv-brand-sub"> · 本地预览页</span></div>
+              <nav class="pv-nav" aria-label="预览页导航">
+                <button type="button" class="pv-entry" data-feature="feat-quick-run" id="pv-feat-quick-run-nav">一键运行</button>
+                <button type="button" class="pv-entry" data-feature="feat-theme-toggle" id="pv-feat-theme-toggle-nav">主题切换</button>
+                <span class="pv-entry pv-entry-text" data-feature="feat-icon-badges" id="pv-feat-icon-badges">图标徽章</span>
+              </nav>
+            </header>
+
+            <section class="pv-hero">
+              <div class="pv-hero-text">
+                <p class="pv-kicker">LOCAL STUB PREVIEW</p>
+                <h2 class="pv-title" data-feature="feat-display-title" id="pv-feat-display-title">资源失败，也能优雅降级</h2>
+                <p class="pv-desc">脚本、样式、字体与图片均来自本地桩。失败时可选择替代资源、静态占位或禁用功能，并保留回滚路径。</p>
+                <div class="pv-hero-actions">
+                  <button type="button" class="pv-btn pv-btn-primary" data-feature="feat-quick-run" id="pv-feat-quick-run">立即编排</button>
+                  <button type="button" class="pv-btn pv-btn-ghost" data-feature="feat-theme-toggle" id="pv-feat-theme-toggle">切换主题</button>
+                </div>
+                <p class="pv-run-result" id="pvRunResult">一键运行结果：待执行（脚本资源正常时可交互）</p>
+              </div>
+              <div class="pv-hero-media" data-feature="feat-hero" id="pv-feat-hero" data-zone="hero"></div>
+            </section>
+
+            <section class="pv-block">
+              <h3 class="pv-section-title" data-feature="feat-layout-grid" id="pv-feat-layout-grid">响应式栅格</h3>
+              <div class="pv-grid" id="pvGrid">
+                <div class="pv-grid-cell">栅格 A</div><div class="pv-grid-cell">栅格 B</div>
+                <div class="pv-grid-cell">栅格 C</div><div class="pv-grid-cell">栅格 D</div>
+                <div class="pv-grid-cell">栅格 E</div><div class="pv-grid-cell">栅格 F</div>
+              </div>
+              <div class="pv-gallery" data-feature="feat-gallery" id="pv-feat-gallery" data-zone="gallery"></div>
+            </section>
+
+            <section class="pv-block pv-feed-block" data-feature="feat-live-feed" id="pv-feat-live-feed">
+              <h3 class="pv-section-title">实时动态面板 <span class="pv-live-dot" aria-hidden="true"></span></h3>
+              <div class="pv-feed" id="pvFeed">等待脚本桩加载，动态数据将在此刷新…</div>
+            </section>
+
+            <section class="pv-block pv-composite" data-feature="feat-dashboard" id="pv-feat-dashboard">
+              <h3 class="pv-section-title">综合仪表盘 <span class="pv-composite-tag">脚本 × 样式</span></h3>
+              <div class="pv-dashboard-body" id="pvDashboardBody">仪表盘卡片由脚本与样式共同呈现。</div>
+            </section>
+
+            <section class="pv-block pv-composite" data-feature="feat-showcase" id="pv-feat-showcase">
+              <h3 class="pv-section-title">产品展示区 <span class="pv-composite-tag">样式 × 字体 × 图片</span></h3>
+              <div class="pv-showcase-body" id="pvShowcaseBody"></div>
+            </section>
+
+            <section class="pv-block pv-composite" data-feature="feat-interactive-gallery" id="pv-feat-interactive-gallery">
+              <h3 class="pv-section-title">交互图集 <span class="pv-composite-tag">脚本 × 图片</span></h3>
+              <div class="pv-interactive-gallery" id="pvInteractiveGallery" data-zone="interactive-gallery"></div>
+            </section>
+
+            <footer class="pv-footer">预览页资源全部为 <code>local://stub/…</code> 本地桩；恢复与回滚均不发起真实网络请求。</footer>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="featurePanel">
+      <div class="panel-head">
+        <h2>能力集合与功能依赖</h2>
+        <span class="panel-tag">资源 → 能力 → 功能 依赖图</span>
+      </div>
+      <div id="featureMatrix" class="feature-matrix" data-testid="feature-matrix"></div>
+    </div>
+
+    <div class="panel" id="logPanel">
+      <div class="panel-head">
+        <h2>编排事件与任务历史</h2>
+        <div class="log-head-actions">
+          <button id="clearLogBtn" class="btn btn-mini" type="button">清空事件</button>
+        </div>
+      </div>
+      <div class="log-grid">
+        <div class="log-col">
+          <h3 class="subhead">事件流</h3>
+          <ul id="eventLog" class="event-log" aria-live="polite" data-testid="event-log"></ul>
+        </div>
+        <div class="log-col">
+          <h3 class="subhead">Go 任务台账（序号稳定升序）</h3>
+          <table class="run-table">
+            <thead><tr><th>序号</th><th>任务身份</th><th>响应版本</th><th>状态</th></tr></thead>
+            <tbody id="runHistoryBody" data-testid="run-history-body"></tbody>
+          </table>
+        </div>
+      </div>
+      <details class="raw-details" open>
+        <summary>Go 测试端点最近响应（JSON，含 version 与稳定 order）</summary>
+        <pre id="apiRaw" class="api-raw" data-testid="api-raw">等待调用 /api/degradation/run…</pre>
+      </details>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite" data-testid="toast"></div>
+
+<script src="js/stubs.js"></script>
+<script src="js/hub.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

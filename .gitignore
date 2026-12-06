@@ -1,0 +1,6 @@
+/tmp/
+.tmp/
+*.test
+/uid5-0012-server
+node_modules/
+.DS_Store
