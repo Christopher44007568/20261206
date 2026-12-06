@@ -1,0 +1,12 @@
+# 运行期本地数据（写回快照与审计 JSONL 真实落盘目录）
+/data/*.json
+/data/*.jsonl
+/data/*.tmp-*
+
+# 构建与测试产物
+/bin/
+/tmp-e2e/
+*.test
+
+# Node
+node_modules/

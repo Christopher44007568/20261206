@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>可访问分页结果摘要器</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到主要内容</a>
+    <header class="site-header">
+      <div class="header-inner">
+        <h1>可访问分页结果摘要器</h1>
+        <p class="subtitle">
+          为屏幕阅读器合并 <strong>当前页码 · 筛选命中数 · 已选数量 · 当前焦点记录</strong>；
+          筛选与翻页稳定后只播报最终结果。
+        </p>
+        <p id="sample-meta" class="sample-meta" data-state="loading" role="status">
+          正在连接本地 Go 样例服务…
+        </p>
+      </div>
+    </header>
+
+    <main id="main" class="page">
+      <section class="panel" aria-labelledby="controls-title">
+        <h2 id="controls-title">筛选与分页</h2>
+        <div class="controls-grid">
+          <label class="field">
+            <span>关键词筛选</span>
+            <input
+              id="filter-q"
+              type="search"
+              autocomplete="off"
+              placeholder="如：可访问性、REC-0007、工单"
+              aria-describedby="filter-hint"
+            />
+          </label>
+          <label class="field">
+            <span>分类</span>
+            <select id="filter-category">
+              <option value="">全部分类</option>
+              <option value="研究报告">研究报告</option>
+              <option value="运维工单">运维工单</option>
+              <option value="资产台账">资产台账</option>
+              <option value="团队联系人">团队联系人</option>
+            </select>
+          </label>
+          <label class="field field-narrow">
+            <span>每页条数</span>
+            <select id="page-size">
+              <option value="10" selected>10</option>
+              <option value="20">20</option>
+              <option value="50">50</option>
+            </select>
+          </label>
+          <div class="pager" role="group" aria-label="分页操作">
+            <button id="prev-page" type="button" class="btn">上一页</button>
+            <span id="page-indicator" class="page-indicator" aria-live="off">第 1 页</span>
+            <button id="next-page" type="button" class="btn">下一页</button>
+            <label class="goto">
+              <span class="sr-only">跳转到页码</span>
+              跳至
+              <input id="goto-page" type="number" min="1" value="1" inputmode="numeric" />
+              页
+              <button id="goto-btn" type="button" class="btn btn-quiet">前往</button>
+            </label>
+          </div>
+        </div>
+        <p id="filter-hint" class="hint">输入后停顿约 0.24 秒才会发起最终查询；连续输入只会播报最后一次稳定结果。</p>
+        <div id="error-banner" class="error-banner" data-state="hidden" hidden>
+          <div class="error-text">
+            <strong>翻页失败，原页状态已保留。</strong>
+            <span id="error-message"></span>
+          </div>
+          <button id="retry-btn" type="button" class="btn btn-danger">重试当前页</button>
+        </div>
+      </section>
+
+      <section class="panel summary-panel" aria-labelledby="summary-title">
+        <div class="panel-head">
+          <h2 id="summary-title">分页结果摘要</h2>
+          <span id="state-badge" class="state-badge" data-state="idle">初始化中</span>
+        </div>
+        <div id="summary-card" class="summary-card" data-state="idle">
+          <dl class="summary-fields">
+            <div class="summary-field">
+              <dt>当前页码</dt>
+              <dd id="sum-page" data-testid="sum-page">—</dd>
+            </div>
+            <div class="summary-field">
+              <dt>筛选命中数</dt>
+              <dd id="sum-total" data-testid="sum-total">—</dd>
+            </div>
+            <div class="summary-field">
+              <dt>已选数量</dt>
+              <dd id="sum-selected" data-testid="sum-selected">—</dd>
+            </div>
+            <div class="summary-field summary-field-focus">
+              <dt>当前焦点记录</dt>
+              <dd id="sum-focus" data-testid="sum-focus">—</dd>
+            </div>
+          </dl>
+          <p id="sum-filter" class="summary-filter"></p>
+        </div>
+        <p id="summary-live" class="sr-only" role="status" aria-live="polite" aria-atomic="true" data-testid="summary-live"></p>
+        <p id="alert-live" class="sr-only" role="alert" aria-atomic="true" data-testid="alert-live"></p>
+      </section>
+
+      <section class="panel list-panel" aria-labelledby="list-title">
+        <div class="panel-head">
+          <h2 id="list-title">本地样例记录</h2>
+          <span id="list-count" class="list-count"></span>
+        </div>
+        <div id="table-region" class="table-wrap" aria-busy="false">
+          <table class="record-table">
+            <thead>
+              <tr>
+                <th class="col-check" scope="col"><span class="sr-only">选择</span></th>
+                <th scope="col">记录 ID</th>
+                <th scope="col">标题</th>
+                <th scope="col">分类</th>
+                <th scope="col">负责人</th>
+                <th scope="col">状态</th>
+              </tr>
+            </thead>
+            <tbody id="record-tbody"></tbody>
+          </table>
+          <div id="empty-state" class="empty-state" hidden>
+            <p class="empty-title">空结果：没有符合当前筛选条件的记录</p>
+            <p id="empty-detail" class="hint"></p>
+            <button id="clear-filter-btn" type="button" class="btn">清除筛选条件</button>
+          </div>
+          <div id="loading-row" class="loading-row" hidden>正在加载结果…</div>
+        </div>
+      </section>
+
+      <section class="panel writeback-panel" aria-labelledby="wb-title">
+        <div class="panel-head">
+          <h2 id="wb-title">后台数据写回</h2>
+          <span id="wb-badge" class="state-badge" data-state="idle">未写回</span>
+        </div>
+        <p class="hint">选择与焦点快照会后台写回 Go 服务；只有服务端完成文件写入与 fsync 并返回回执后，这里才显示“已完成落盘”。</p>
+        <div class="wb-controls">
+          <label class="field wb-note">
+            <span>写回备注（可选）</span>
+            <input id="writeback-note" type="text" maxlength="200" placeholder="例如：已核对本周选择" />
+          </label>
+          <label class="checkbox-line">
+            <input id="wb-auto" type="checkbox" checked />
+            <span>选择/焦点/备注变化后自动防抖写回</span>
+          </label>
+          <div class="wb-buttons">
+            <button id="writeback-now" type="button" class="btn btn-primary">立即写回</button>
+            <button id="writeback-retry" type="button" class="btn btn-quiet" hidden>重试写回</button>
+            <label class="checkbox-line">
+              <input id="arm-wb-fault" type="checkbox" />
+              <span>下一次写回注入落盘故障</span>
+            </label>
+          </div>
+        </div>
+        <p id="writeback-status" class="wb-status" data-state="idle" role="status" data-testid="writeback-status">尚未写回</p>
+        <pre id="writeback-receipt" class="receipt" hidden data-testid="writeback-receipt"></pre>
+      </section>
+
+      <section class="panel bench-panel" aria-labelledby="bench-title">
+        <div class="panel-head">
+          <h2 id="bench-title">韧性测试台</h2>
+          <span class="hint">故障注入 · 乱序延迟 · 并行入口 · 卸载审计</span>
+        </div>
+        <div class="bench-grid">
+          <fieldset class="bench-field">
+            <legend>主入口故障与延迟</legend>
+            <label class="checkbox-line">
+              <input id="arm-page-fault" type="checkbox" />
+              <span>下一次分页请求注入“翻页失败”</span>
+            </label>
+            <label class="field field-narrow">
+              <span>主入口响应延迟</span>
+              <select id="bench-delay">
+                <option value="0" selected>0 ms</option>
+                <option value="300">300 ms</option>
+                <option value="1200">1200 ms</option>
+              </select>
+            </label>
+            <p class="hint">勾选故障后点“下一页”：应保留第 1 页并播报失败；点“重试当前页”恢复。</p>
+          </fieldset>
+
+          <fieldset class="bench-field">
+            <legend>第二入口（并行）</legend>
+            <label class="field field-narrow">
+              <span>第二入口响应延迟</span>
+              <select id="entry2-delay">
+                <option value="300">300 ms</option>
+                <option value="1200" selected>1200 ms</option>
+                <option value="2500">2500 ms</option>
+              </select>
+            </label>
+            <div class="bench-buttons">
+              <button id="entry2-mount" type="button" class="btn">挂载第二入口并加载</button>
+              <button id="entry2-unmount" type="button" class="btn btn-danger" disabled>卸载第二入口</button>
+            </div>
+            <p id="entry2-state" class="entry-state" data-state="idle" data-testid="entry2-state">第二入口未挂载</p>
+            <p id="entry2-summary-live" class="sr-only" role="status" aria-live="polite" data-testid="entry2-summary-live"></p>
+            <p id="entry2-alert-live" class="sr-only" role="alert"></p>
+          </fieldset>
+
+          <fieldset class="bench-field">
+            <legend>审计核对</legend>
+            <button id="refresh-audit" type="button" class="btn">刷新服务端审计</button>
+            <p class="hint">入口卸载后才到达的结果只能进入审计（本页事件 + 服务端 <code>data/audit.jsonl</code>），不会更新摘要。</p>
+            <button id="reset-server" type="button" class="btn btn-quiet">重置服务端数据</button>
+          </fieldset>
+        </div>
+        <div class="audit-grid">
+          <div class="audit-column">
+            <h3>本页审计事件</h3>
+            <ol id="audit-list" class="audit-list" data-testid="audit-list">
+              <li class="hint">暂无审计事件</li>
+            </ol>
+          </div>
+          <div class="audit-column">
+            <h3>服务端落盘审计（data/audit.jsonl）</h3>
+            <ol id="server-audit-list" class="audit-list" data-testid="server-audit-list">
+              <li class="hint">尚未加载</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>
+        本地 Go 服务提供固定样例（<code>aps-sample-2026-12-06</code>，153 条）·
+        前端零第三方运行时依赖 · <code>go test ./...</code> 与 <code>npm test</code> 覆盖全部关键不变量
+      </p>
+    </footer>
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>
