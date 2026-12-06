@@ -1,0 +1,14 @@
+{
+  "name": "frontend-memory-leak-detector",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local diagnostic panel for frontend memory leaks with a Go mock server.",
+  "scripts": {
+    "test": "node --test tests/detector.test.js tests/panel.test.js tests/integration.test.js",
+    "test:go": "cd mockserver && go test ./...",
+    "serve": "cd mockserver && go run . -addr 127.0.0.1:8080 -static ../web"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,175 @@
+:root {
+  --ld-bg: #10141f;
+  --ld-panel: #171d2b;
+  --ld-card: #1e2637;
+  --ld-line: #2b3650;
+  --ld-text: #e7ecf5;
+  --ld-muted: #8b97ad;
+  --ld-leak: #ff6b6b;
+  --ld-retained: #f0b429;
+  --ld-released: #41c36e;
+  --ld-accent: #5b8def;
+}
+
+.ld-root {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 2147483000;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 13px;
+  color: var(--ld-text);
+}
+
+.ld-launcher {
+  border: 1px solid var(--ld-line);
+  background: var(--ld-panel);
+  color: var(--ld-text);
+  border-radius: 999px;
+  padding: 10px 16px;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.ld-badge {
+  display: inline-block;
+  min-width: 18px;
+  padding: 1px 6px;
+  margin-left: 6px;
+  border-radius: 999px;
+  background: var(--ld-leak);
+  color: #fff;
+  text-align: center;
+}
+
+.ld-drawer {
+  display: none;
+  width: 440px;
+  max-height: 78vh;
+  overflow: auto;
+  background: var(--ld-panel);
+  border: 1px solid var(--ld-line);
+  border-radius: 12px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+}
+
+.ld-drawer.ld-open { display: block; }
+
+.ld-header {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  background: var(--ld-panel);
+  border-bottom: 1px solid var(--ld-line);
+}
+
+.ld-header h2 { margin: 0; font-size: 14px; }
+.ld-header .ld-actions { display: flex; gap: 8px; }
+
+.ld-btn {
+  border: 1px solid var(--ld-line);
+  background: var(--ld-card);
+  color: var(--ld-text);
+  border-radius: 6px;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+.ld-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.ld-btn-primary { background: var(--ld-accent); border-color: var(--ld-accent); }
+.ld-btn-danger { background: #7a2330; border-color: #9a2c3c; }
+
+.ld-summary {
+  display: flex;
+  gap: 10px;
+  padding: 10px 14px;
+  color: var(--ld-muted);
+  flex-wrap: wrap;
+}
+.ld-summary strong { color: var(--ld-text); }
+
+.ld-group { border-bottom: 1px solid var(--ld-line); }
+.ld-group-title {
+  display: flex;
+  justify-content: space-between;
+  padding: 9px 14px;
+  background: var(--ld-bg);
+  color: var(--ld-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 11px;
+}
+
+.ld-card {
+  margin: 10px 14px;
+  padding: 10px;
+  border: 1px solid var(--ld-line);
+  border-radius: 8px;
+  background: var(--ld-card);
+}
+.ld-card.is-retained { border-color: rgba(240, 180, 41, 0.55); }
+.ld-card.is-released { opacity: 0.62; }
+.ld-card.ld-flash { outline: 2px solid var(--ld-accent); }
+
+.ld-card-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ld-label { font-weight: 600; word-break: break-all; }
+.ld-id { color: var(--ld-muted); font-size: 11px; }
+
+.ld-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.ld-pill-leaked { background: rgba(255, 107, 107, 0.18); color: var(--ld-leak); }
+.ld-pill-retained { background: rgba(240, 180, 41, 0.18); color: var(--ld-retained); }
+.ld-pill-released { background: rgba(65, 195, 110, 0.18); color: var(--ld-released); }
+.ld-pill-unowned { background: rgba(139, 151, 173, 0.2); color: var(--ld-muted); }
+
+.ld-meta { margin-top: 6px; color: var(--ld-muted); font-size: 11px; }
+.ld-owner {
+  display: inline-block;
+  margin: 3px 4px 0 0;
+  padding: 2px 7px;
+  border: 1px solid var(--ld-line);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.ld-owner.ld-dead { color: var(--ld-leak); border-color: rgba(255, 107, 107, 0.4); }
+.ld-owner.ld-live { color: var(--ld-retained); }
+
+.ld-refs { margin-top: 6px; }
+.ld-ref {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 0;
+}
+.ld-ref input { accent-color: var(--ld-accent); }
+
+.ld-card-actions { display: flex; gap: 8px; margin-top: 8px; }
+.ld-empty { padding: 18px 14px; color: var(--ld-muted); text-align: center; }
+
+.ld-toast {
+  margin: 10px 14px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  display: none;
+}
+.ld-toast.ld-show { display: block; }
+.ld-toast-ok { background: rgba(65, 195, 110, 0.14); color: var(--ld-released); }
+.ld-toast-error { background: rgba(255, 107, 107, 0.16); color: var(--ld-leak); }
+
+.ld-highlight {
+  outline: 3px solid var(--ld-accent) !important;
+  outline-offset: 2px;
+  border-radius: 6px;
+}

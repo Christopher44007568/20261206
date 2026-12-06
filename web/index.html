@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>前端内存泄漏检测器 · 本地联调样例</title>
+  <link rel="stylesheet" href="/leak-detector/panel.css">
+  <style>
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0d111a;
+      color: #d9e1ee;
+    }
+    main { max-width: 880px; margin: 0 auto; padding: 32px 20px 160px; }
+    h1 { font-size: 22px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0; }
+    button.primary, button.secondary, select {
+      border: 1px solid #2b3650;
+      background: #171d2b;
+      color: #e7ecf5;
+      border-radius: 8px;
+      padding: 9px 14px;
+      cursor: pointer;
+    }
+    button.primary { background: #2f5fd0; border-color: #3f6fe0; }
+    .stage {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+    .component-card {
+      border: 1px solid #2b3650;
+      border-radius: 12px;
+      padding: 16px;
+      background: #141a27;
+    }
+    .component-card h3 { margin: 0 0 8px; font-size: 15px; }
+    .component-card p { margin: 6px 0; color: #93a0b8; font-size: 13px; }
+    .log {
+      margin-top: 18px;
+      padding: 12px;
+      border: 1px solid #2b3650;
+      border-radius: 10px;
+      background: #0b0f17;
+      min-height: 90px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      white-space: pre-wrap;
+      color: #9fd49f;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 12, 0.62);
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: min(460px, 92vw);
+      background: #171d2b;
+      border: 1px solid #2b3650;
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .selection-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border: 1px dashed #3a4a6b;
+      border-radius: 10px;
+      margin-bottom: 18px;
+    }
+    code { color: #f0b429; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>前端内存泄漏检测器 · 可复现样例</h1>
+    <p>
+      反复打开/关闭弹层后，点击右下角「内存诊断」。泄漏项按
+      <code>监听器 / 定时器 / 观察器 / Worker</code> 四组展示，
+      可定位到组件并只清理目标引用，复测确认释放；共享资源受保护不会被误清。
+    </p>
+
+    <div class="selection-bar">
+      <label for="page-select">页面选择（检测与清理全程不改变）：</label>
+      <select id="page-select">
+        <option value="a">方案 A</option>
+        <option value="b" selected>方案 B</option>
+        <option value="c">方案 C</option>
+      </select>
+      <span id="selection-watch">当前: b</span>
+    </div>
+
+    <div class="toolbar">
+      <button class="primary" id="open-modal" type="button">打开泄漏弹层</button>
+      <button class="secondary" id="cycle-modal" type="button">连续开关 3 次</button>
+      <button class="secondary" id="toggle-healthy" type="button">挂载/卸载健康组件</button>
+      <button class="secondary" id="toggle-shared" type="button">启停共享资源组件</button>
+      <button class="secondary" id="verify-selection" type="button">校验页面选择未变</button>
+    </div>
+
+    <section class="stage">
+      <div class="component-card" id="card-healthy">
+        <h3>HealthyPanel（正确清理）</h3>
+        <p>卸载时移除监听、清除定时器并断开观察器，复测应为「已释放」。</p>
+        <div id="healthy-slot"></div>
+      </div>
+      <div class="component-card" id="card-shared">
+        <h3>SharedResource（共享保留）</h3>
+        <p>存活期间订阅事件总线；诊断面板将其标记为「仍被使用」，禁止清理。</p>
+        <div id="shared-slot"></div>
+      </div>
+      <div class="component-card" id="card-modal">
+        <h3>LeakyModal（泄漏复现）</h3>
+        <p>关闭后仍保留定时器、监听器、观察器、Worker、SSE 与大对象引用。</p>
+        <div id="modal-metrics">弹层打开次数: 0</div>
+      </div>
+    </section>
+
+    <div class="log" id="log" aria-live="polite"></div>
+  </main>
+
+  <div class="modal-backdrop" id="modal-backdrop">
+    <div class="modal" id="modal-root" role="dialog" aria-modal="true">
+      <h3>泄漏弹层</h3>
+      <p>关闭本弹层不会清理其创建的资源，用于复现真实泄漏场景。</p>
+      <button class="primary" id="close-modal" type="button">关闭弹层（不清理）</button>
+    </div>
+  </div>
+
+  <script src="/leak-detector/detector-core.js"></script>
+  <script src="/leak-detector/panel.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
